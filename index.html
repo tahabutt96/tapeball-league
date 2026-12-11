@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tape Ball League Live</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="claude:search" content="A live cricket scoreboard for a four-team tape ball league: schedule, over-by-over scorecards, points table with net run rate, and award leaderboards for best batsman, best bowler, most sixes and player of the match. Admins edit each match's batting and bowling figures after every over and everyone else watches the update. Black and gold sports look, like a stadium scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,6 +36,8 @@ header{background:#0b0b0b;color:var(--ink);padding:12px 0;border-bottom:1px soli
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 header .btn.ghost{color:var(--gold);border-color:var(--gold2)}
 header .pill{background:#1d1d1d}
+header .btn{white-space:nowrap}
+@media(max-width:400px){.brand{gap:5px}.brand img{height:18px}.brand .sl{height:13px}header .btn{padding:6px 10px;font-size:13px}header .pill{padding:4px 7px;font-size:11px}}
 header .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 header h1{font-size:clamp(22px,4.4vw,34px);font-weight:900;font-style:italic;letter-spacing:-.5px}
 header p{margin:2px 0 0;font-size:14px;font-weight:600}
@@ -53,9 +54,10 @@ nav .wrap{display:flex;gap:4px;overflow-x:auto}
 .tab svg,.tab .sm{display:none}
 @media(max-width:560px){
  nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:10;background:rgba(15,15,15,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
- nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 8px 6px;overflow:visible}
+ nav .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px 6px 6px;overflow:visible}
  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:2px 0;border:0;border-radius:14px;font-size:11.5px;font-weight:700;letter-spacing:.1px;color:#8a8a8a;-webkit-tap-highlight-color:transparent;transition:color .15s}
- .tab svg{display:block;width:22px;height:22px;padding:5px 16px;box-sizing:content-box;border-radius:999px;transition:background .2s,transform .2s}
+ .tab[data-on="1"]::after{top:6px;right:calc(50% - 22px)}
+ .tab svg{display:block;width:22px;height:22px;padding:5px 12px;box-sizing:content-box;border-radius:999px;transition:background .2s,transform .2s}
  .tab .lg{display:none}.tab .sm{display:inline}
  .tab[aria-current=true]{color:var(--gold)}
  .tab[aria-current=true] svg{background:rgba(255,196,0,.16);transform:translateY(-1px)}
@@ -78,10 +80,27 @@ nav .wrap{display:flex;gap:4px;overflow-x:auto}
 <button class="tab" data-v="table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span class="lg">Points table</span><span class="sm">Table</span></button>
 <button class="tab" data-v="awards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5.5h2.5a2.5 2.5 0 0 1-2.8 3.9M7 5.5H4.5a2.5 2.5 0 0 0 2.8 3.9"/></svg><span class="lg">Awards</span><span class="sm">Awards</span></button>
 <button class="tab" data-v="teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span class="lg">Teams</span><span class="sm">Teams</span></button>
+<button class="tab" data-v="watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><span class="lg">Watch live</span><span class="sm">Watch</span></button>
 </div></nav>
 
 <style>
 main.wrap{padding-top:24px;padding-bottom:60px}
+#yt{padding-top:22px}
+.golive{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:14px;padding:12px 16px;border-radius:14px;border:1px solid #5a2a27;background:#1d1210;color:var(--ink);font-weight:700;cursor:pointer;text-align:left}
+.golive i,.tab[data-on="1"]::after{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite;flex:none}
+.golive u{color:var(--gold)}
+.tab{position:relative}
+.tab[data-on="1"]::after{content:"";position:absolute;top:10px;right:4px;width:8px;height:8px}
+#yt+main.wrap{padding-top:16px}
+.ythd{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;margin-bottom:10px}
+.ythd i{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+.ytf{aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:2px solid var(--gold2);background:#000}
+.ytf iframe{display:block;width:100%;height:100%;border:0}
+.yta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:12px;border:1px dashed var(--gold2);border-radius:14px}
+.yta b{flex-basis:100%;font-size:14px}
+.yta input{flex:1 1 220px;min-height:44px;font-size:16px;background:#0b0b0b;border:1px solid #3a3a3a;border-radius:10px;padding:6px 10px}
+.yta .btn{background:var(--gold);color:#111;border-color:var(--gold)}
+.yta .btn.ghost{background:none;color:#ff9b93;border-color:#5a2a27}
 .foot{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center;padding:18px 0 26px}
 .foot b{color:var(--ink);font-weight:700}
 .renf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
@@ -117,41 +136,47 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .lb li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .lb{list-style:none;margin:0;padding:0}
 .empty{padding:26px;text-align:center;color:var(--mute)}
-/* ---- match-night banner (from the Team Split poster) ---- */
-.bn{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"top top" "home away" "bar bar";border-radius:22px;border:2px solid #000;margin-bottom:22px;color:#111;
- background:repeating-conic-gradient(from 0deg at 72% 58%,#1b1b1b 0 6deg,#121212 6deg 15deg)}
-.bn-home{grid-area:home;position:relative;padding:6px clamp(16px,3vw,40px) 18px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;justify-content:center}
-.bn-home::before{content:"";position:absolute;z-index:-1;top:-120%;bottom:-120%;left:-40%;right:-7%;transform:skewX(-11deg);
- background:repeating-conic-gradient(from 0deg at 38% 52%,#ffcb22 0 6deg,#ffc000 6deg 15deg);border-right:9px solid #fff}
-.bn-away{grid-area:away;padding:6px clamp(16px,3vw,40px) 18px clamp(40px,7vw,90px);display:flex;flex-direction:column;align-items:flex-end;gap:12px;justify-content:center;text-align:right}
-.bn-top{grid-area:top;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:clamp(16px,2.4vw,28px) clamp(16px,3vw,40px) 4px}
-.bn-top img{height:clamp(26px,3.4vw,40px);width:auto;display:block}
-.bn-chip{background:var(--gold);color:#111;font-weight:900;font-style:italic;font-size:clamp(13px,1.9vw,22px);letter-spacing:.5px;padding:6px 18px;transform:skewX(-8deg);box-shadow:5px 5px 0 #fff;white-space:nowrap}
-.bn-tag{background:#111;color:var(--gold);font-weight:800;font-size:clamp(11px,1.2vw,14px);letter-spacing:3px;padding:5px 14px;border-radius:6px;transform:skewX(-8deg)}
+/* ---- match-night banner: "C2 Lightning Split" poster ---- */
+.bn{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) clamp(96px,13cqw,150px) minmax(0,1fr);grid-template-areas:"top top top" "home vs away" "bar bar bar";border-radius:22px;border:2px solid #000;margin-bottom:22px;color:#111;
+ background:radial-gradient(#2c2c2c 1.2px,transparent 1.8px) 0 0/14px 14px,#121212}
+.bn::before,.bn::after{content:"";position:absolute;inset:0;pointer-events:none;clip-path:polygon(0 0,58% 0,50% 34%,57% 34%,45.5% 100%,0 100%)}
+.bn::before{z-index:-1;background:#ffc400}
+.bn::after{z-index:-2;background:#fff;clip-path:polygon(0 0,58.8% 0,50.8% 34%,57.8% 34%,46.3% 100%,0 100%)}
+.bn-top{grid-area:top;display:flex;justify-content:center;align-items:flex-start;min-height:clamp(96px,13cqw,150px);padding:clamp(16px,2.6cqw,30px) 16px 6px}
+.bn-chip{background:#111;color:var(--gold);font-weight:900;font-style:italic;font-size:clamp(13px,2cqw,24px);letter-spacing:.5px;padding:8px 26px;transform:skewX(-10deg);box-shadow:6px 6px 0 #fff;white-space:nowrap}
+.bn-home{grid-area:home;padding:8px 6px 22px clamp(16px,3.4cqw,44px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
+.bn-away{grid-area:away;padding:8px clamp(16px,3.4cqw,44px) 22px 6px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:10px;text-align:right}
+.bn-id{display:flex;align-items:center;gap:10px}
+.bn-id img{display:block;width:auto;height:clamp(24px,3.4cqw,40px)}
+.bn-away .bn-id img{height:clamp(22px,3.4cqw,40px)}
+.bn-tag{background:#111;color:#fff;font-weight:800;font-size:clamp(10px,1.3cqw,15px);letter-spacing:3px;padding:5px 12px;border-radius:6px}
 .bn-tag.alt{background:var(--gold);color:#111}
-.bn-name{display:block;font-weight:900;font-style:italic;line-height:.92;letter-spacing:-1px;font-size:clamp(40px,6.6vw,86px);color:#111;text-shadow:5px 5px 0 #fff}
-.bn-name.alt{color:var(--gold);text-shadow:5px 5px 0 #6e5200}
-.bn-away .slogo{height:clamp(18px,2.2vw,26px);width:auto;opacity:.95}
-.bn-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%) rotate(-6deg);width:clamp(96px,12vw,150px);z-index:2;filter:drop-shadow(5px 6px 0 #000)}
+.bn-name{display:block;font-weight:900;font-style:italic;line-height:.92;letter-spacing:-1px;font-size:clamp(30px,6.3cqw,80px);color:#111;text-shadow:.06em .06em 0 #fff}
+.bn-name.alt{color:var(--gold);text-shadow:.06em .06em 0 #6e5200}
+.bn-vs{grid-area:vs;align-self:center;justify-self:center;width:100%;transform:rotate(-6deg);z-index:2;filter:drop-shadow(5px 6px 0 #000)}
 .bn-vs svg{display:block;width:100%;height:auto}
-.bn-ball{position:absolute;top:clamp(18px,3vw,34px);left:36%;width:clamp(44px,6vw,72px);z-index:1}
-.bn-bar{grid-area:bar;position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:6px clamp(12px,4vw,56px) clamp(14px,2vw,22px);padding:12px clamp(16px,2.4vw,28px);background:#111;color:#fff;border-radius:999px;border:3px solid #fff;box-shadow:0 0 0 3px #111,6px 6px 0 3px var(--gold)}
-.bn-when{display:flex;align-items:center;gap:10px;color:var(--gold);font-weight:900;font-style:italic;font-size:clamp(17px,2.3vw,28px)}
+.bn-ball{position:absolute;top:clamp(56px,9cqw,110px);left:34%;width:clamp(44px,6cqw,72px);z-index:1}
+.bn-trophy{position:absolute;top:clamp(12px,2cqw,24px);right:clamp(12px,2cqw,24px);width:clamp(76px,10cqw,118px);aspect-ratio:1;border-radius:50%;background:#111;border:3px dashed var(--gold);box-shadow:0 0 0 5px #fff;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;color:var(--gold);font-weight:900;font-style:italic;font-size:clamp(11px,1.4cqw,16px);line-height:1;transform:rotate(12deg);z-index:2}
+.bn-trophy svg{width:1.6em;height:1.6em;margin:0 auto 2px}
+.bn-trophy small{display:block;font-size:.58em;color:var(--gold);font-weight:800;margin-top:3px}
+.bn-bar{grid-area:bar;position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 18px;background:#111;color:#fff;padding:clamp(12px,2cqw,20px) clamp(16px,3.4cqw,44px);border-top:12px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--gold) 0 12px,#111 12px 24px) 12}
+.bn-when{display:flex;align-items:center;gap:10px;color:var(--gold);font-weight:900;font-style:italic;font-size:clamp(16px,2.6cqw,30px)}
 .bn-when svg{width:1.1em;height:1.1em;flex:none}
-.bn-cta{font-weight:800;letter-spacing:1px;font-size:clamp(12px,1.4vw,16px)}
+.bn-cta{font-weight:800;letter-spacing:1.5px;font-size:clamp(12px,1.6cqw,18px)}
 .bn-meta{margin:-12px 0 20px;text-align:center;font-size:13px;font-weight:600;color:var(--mute)}
-.bn-trophy{position:absolute;left:31%;bottom:clamp(104px,11vw,130px);width:clamp(78px,9vw,108px);aspect-ratio:1;border-radius:50%;background:#111;border:3px dashed var(--gold);outline:5px solid #fff;display:grid;place-items:center;text-align:center;color:var(--gold);font-weight:900;font-style:italic;font-size:clamp(11px,1.2vw,14px);line-height:1.05;transform:rotate(-12deg);z-index:2}
-.bn-trophy small{display:block;font-size:.62em;color:#fff;font-style:normal;font-weight:700}
-@media(max-width:640px){
+@media(max-width:760px){
  .bn{grid-template-columns:1fr;grid-template-areas:"top" "home" "away" "bar"}
- .bn-home{align-items:center;text-align:center;padding:10px 16px 46px}
- .bn-home::before{top:-200%;bottom:0;left:-20%;right:-20%;transform:skewY(-6deg);transform-origin:left bottom;border-right:0;border-bottom:7px solid #fff}
- .bn-away{align-items:center;text-align:center;padding:42px 16px 14px}
- .bn-vs{top:auto;bottom:auto;position:relative;grid-area:away;align-self:start;justify-self:center;left:auto;transform:translateY(-58%) rotate(-6deg);width:92px;margin-bottom:-60px}
- .bn-name{font-size:clamp(40px,12.5vw,58px)}
- .bn-chip{font-size:12px;padding:5px 12px;box-shadow:4px 4px 0 #fff}
- .bn-ball,.bn-trophy{display:none}
- .bn-bar{justify-content:center;text-align:center;border-radius:18px}
+ .bn::before,.bn::after{display:none}
+ .bn-top{background:#ffc400;padding:16px 16px 4px;justify-content:flex-start;min-height:0}
+ .bn-chip{font-size:12px;padding:6px 14px;box-shadow:4px 4px 0 #fff}
+ .bn-home{background:#ffc400;align-items:center;text-align:center;padding:12px 16px 62px;clip-path:polygon(0 0,100% 0,100% 80%,56% 90%,61% 84%,0 100%);margin-bottom:-26px}
+ .bn-away{align-items:center;text-align:center;padding:34px 16px 18px}
+ .bn-vs{grid-area:away;align-self:start;width:88px;transform:translateY(-34%) rotate(-6deg);margin-bottom:0}
+ .bn-away .bn-id{margin-top:40px}
+ .bn-name{font-size:clamp(38px,12cqw,60px)}
+ .bn-ball{display:none}
+ .bn-trophy{width:74px;top:12px;right:12px;font-size:10px}
+ .bn-bar{justify-content:center;text-align:center}
 }
 .tm{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .mtime{white-space:nowrap}
@@ -171,6 +196,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 }
 
 </style>
+<section class="wrap" id="yt" hidden><div id="ytv"></div><div id="yta"></div></section>
 <main class="wrap" id="view" aria-live="polite"></main>
 <footer class="foot"><div class="wrap">Developed by <b>Muhammad Taha Butt</b> · © 2026</div></footer>
 
@@ -235,7 +261,7 @@ const SCHED=[
  {id:"M5",n:"Match 5",t:"10:45 PM",a:"thu",b:"tit"},{id:"M6",n:"Match 6",t:"11:10 PM",a:"str",b:"war"},
  {id:"F",n:"Final",t:"11:35 PM",a:"",b:"",final:true}];
 const OVERS=4, QUOTA=OVERS*6;
-const S={m:{},extra:{},names:{},db:null,scorer:false,admin:false,view:"live"};
+const S={m:{},extra:{},names:{},stream:"",db:null,scorer:false,admin:false,view:"live"};
 try{S.scorer=localStorage.getItem("tbl_scorer")==="1"}catch(e){}
 const $=s=>document.querySelector(s);
 const ED=()=>S.admin;
@@ -278,18 +304,18 @@ function scoreLine(m,k){const i=m.inn[k];if(!i)return "";const x=innTot(i);retur
 const BALL='<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M4 26h34M14 40h26M4 54h34" stroke="#111" stroke-width="6" stroke-linecap="round" opacity=".55"/><circle cx="82" cy="40" r="34" fill="#fff" stroke="#111" stroke-width="5"/><path d="M50 32q32-10 64 0v16q-32-10-64 0z" fill="#e8413a"/><path d="M52 31q30-9 60 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/></svg>';
 const VS='<svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100,4 118,40 156,20 150,62 194,64 162,96 196,124 152,130 164,174 124,158 112,198 92,162 60,190 58,148 14,152 40,118 4,92 44,80 28,40 72,52" fill="#fff" stroke="#111" stroke-width="8" stroke-linejoin="round"/><text x="100" y="122" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="900" font-style="italic" font-size="68" fill="#111">VS</text></svg>';
 const CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2.5"/></svg>';
-function banner(){return `<section class="bn" aria-label="BitDev XI versus Sandline Strikers, tape ball tournament, Friday 11 December, 9 PM to 12 AM">
- <div class="bn-top"><img src="assets/bitdev-logo-dark.svg" alt="Bit-Dev" width="186" height="40"><span class="bn-chip">TAPE BALL TOURNAMENT</span></div>
+function banner(){return `<section class="bn" aria-label="Bit Dev Global versus Sandline Global, tape ball tournament, Friday 11 December, 9 PM to 12 AM">
+ <div class="bn-top"><span class="bn-chip">TAPE BALL TOURNAMENT</span></div>
  <div class="bn-ball">${BALL}</div>
- <div class="bn-home"><span class="bn-tag">HOME TEAM</span><b class="bn-name">BITDEV<br>XI</b></div>
+ <div class="bn-trophy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5.5h2.5a2.5 2.5 0 0 1-2.8 3.9M7 5.5H4.5a2.5 2.5 0 0 0 2.8 3.9"/></svg>TROPHIES<small>&amp; CERTIFICATES</small></div>
+ <div class="bn-home"><div class="bn-id"><img src="assets/bitdev-logo-dark.svg" alt="Bit-Dev" width="186" height="40"><span class="bn-tag">HOME</span></div><b class="bn-name">BITDEV<br>GLOBAL</b></div>
  <div class="bn-vs">${VS}</div>
- <div class="bn-away"><span class="bn-tag alt">AWAY TEAM</span><b class="bn-name alt">SANDLINE<br>STRIKERS</b><img class="slogo" src="assets/sandline-logo-light.png" alt="Sandline" width="136" height="26"></div>
- <div class="bn-trophy"><span>TROPHIES<small>&amp; certificates</small></span></div>
+ <div class="bn-away"><div class="bn-id"><span class="bn-tag alt">AWAY</span><img src="assets/sandline-logo-light.png" alt="Sandline" width="210" height="40"></div><b class="bn-name alt">SANDLINE<br>GLOBAL</b></div>
  <div class="bn-bar"><span class="bn-when">${CLOCK}FRIDAY 11 DEC · 9 PM – 12 AM</span><span class="bn-cta">COME SUPPORT YOUR TEAM!</span></div>
  </section><p class="bn-meta">4 overs a side · 4 teams · Umpire: Zahid bhai</p>`}
 function vLive(){const live=SCHED.map(s=>mdoc(s.id)).filter(m=>m.status==="live");
  const next=SCHED.map(s=>mdoc(s.id)).find(m=>m.status==="upcoming");
- let h=banner();
+ let h=(ytId(S.stream)?`<button class="golive" data-go="watch"><i></i>Live video is on now · <u>Watch live</u></button>`:"")+banner();
  if(!live.length)h+=`<div class="board"><div class="kicker">No match live right now</div><h2 style="font-size:clamp(26px,5vw,40px);margin-top:8px">${next?`Next: ${esc(next.n)} · ${esc(next.t)}`:"All matches finished"}</h2>${next?`<div class="vs" style="margin-top:12px">${dot(next.a)}${esc(tname(next.a))} <span class="muted">vs</span> ${dot(next.b)}${esc(tname(next.b))}</div>`:""}</div>`;
  for(const m of live){const k=m.inn.length-1,i=m.inn[k],x=innTot(i);
   const tgt=k===1?innTot(m.inn[0]).r+1:null;const need=tgt?tgt-x.r:null,left=QUOTA-x.b;
@@ -337,7 +363,13 @@ function vAwards(){const P=players(),f=mdoc("F"),fr=result(f);
 const renBtn=p=>ED()?` <button class="rm ren" data-ren="${esc(p)}" aria-label="Rename ${esc(clean(p))}">Rename</button>`:"";
 function vTeams(){return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${TEAMS.map(t=>`<div class="card" style="border-top:5px solid ${t.col}"><h3 style="font-size:22px;color:${t.col}">${esc(t.name)}</h3><ol style="margin:10px 0 0;padding-left:22px">${t.p.map(p=>`<li>${esc(disp(p))}${renBtn(p)}</li>`).join("")}${(S.extra[t.id]||[]).map((p,i)=>`<li>${esc(disp(p))}${renBtn(p)}${ED()?` <button class="rm" data-rm="${t.id}" data-i="${i}" aria-label="Remove ${esc(clean(p))}">Remove</button>`:""}</li>`).join("")}</ol>
  ${ED()?`<form data-add="${t.id}" style="display:flex;gap:6px;margin-top:10px"><input type="text" placeholder="Add player" aria-label="Add player to ${esc(t.name)}" required><button class="btn" style="background:var(--gold);color:#111;border-color:var(--gold)">Add</button></form>`:""}</div>`).join("")}</div><p class="muted" style="margin-top:14px">Umpire for all matches: Zahid bhai</p>`}
-function render(){const v={live:vLive,matches:vMatches,table:vTable,awards:vAwards,teams:vTeams}[S.view]||vLive;$("#view").innerHTML=v();
+const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/);return m?m[1]:""};
+let ytCur=null;
+function renderStream(){const box=$("#yt"),id=ytId(S.stream);box.hidden=S.view!=="watch";
+ const wt=document.querySelector('.tab[data-v="watch"]');if(wt)wt.dataset.on=id?"1":"";
+ if(id!==ytCur){ytCur=id;$("#ytv").innerHTML=id?`<div class="ythd"><i></i>Watch live</div><div class="ytf"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0" title="Live stream" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="card empty"><b style="display:block;color:var(--ink);font-size:18px;margin-bottom:4px">No live stream right now</b>When the match is streamed on YouTube it will play here.</div>`}
+ const want=ED()?"a":"";if($("#yta").dataset.k!==want+"|"+S.stream){$("#yta").dataset.k=want+"|"+S.stream;$("#yta").innerHTML=ED()?`<form class="yta" data-stream><b>YouTube live link (admin)</b><input type="text" inputmode="url" autocomplete="off" placeholder="Paste YouTube live URL" value="${esc(S.stream||"")}" aria-label="YouTube live URL"><button class="btn">${id?"Update":"Go live"}</button>${id?'<button type="button" class="btn ghost" data-stream-off>Remove</button>':""}<span class="msg"></span></form>`:""}}
+function render(){renderStream();const v={live:vLive,matches:vMatches,table:vTable,awards:vAwards,teams:vTeams,watch:()=>""}[S.view]||vLive;$("#view").innerHTML=v();
  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-current",b.dataset.v===S.view));
  if(S.view==="matches"&&S.open)$("#detail").innerHTML=card(mdoc(S.open));}
 
@@ -407,14 +439,18 @@ $("#view").addEventListener("click",async e=>{const b=e.target.closest("[data-rm
 $("#view").addEventListener("click",e=>{const b=e.target.closest("[data-ren]");if(!b||!ED())return;const key=b.dataset.ren,li=b.closest("li");
  li.innerHTML=`<form class="renf" data-renf><input type="text" aria-label="New name" maxlength="40" value="${esc(clean(key))}"><button class="btn">Save</button><button type="button" class="btn ghost" data-renx>Cancel</button><span class="msg"></span></form>`;
  const f=li.querySelector("form");f.dataset.key=key;const i=f.querySelector("input");i.focus();i.select()});
-$("#view").addEventListener("click",e=>{if(e.target.closest("[data-renx]"))render()});
+$("#view").addEventListener("click",e=>{if(e.target.closest("[data-renx]"))render();const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
+async function setStream(url,msg){if(!S.fs||!ED())return;msg.className="msg";msg.textContent="Saving…";try{await setDoc(doc(S.fs,"x","stream"),{url,at:Date.now()})}catch(e){msg.className="msg err";msg.textContent="Could not save."}}
+$("#yta").addEventListener("submit",e=>{e.preventDefault();const f=e.target,u=f.querySelector("input").value.trim(),msg=f.querySelector(".msg");
+ if(!ytId(u)){msg.className="msg err";msg.textContent="That doesn't look like a YouTube link.";return}setStream(u,msg)});
+$("#yta").addEventListener("click",e=>{if(e.target.closest("[data-stream-off]"))setStream("",$("#yta .msg"))});
 $("#view").addEventListener("submit",async e=>{const f=e.target.closest("[data-renf]");if(!f)return;e.preventDefault();if(!S.fs||!ED())return;
  const key=f.dataset.key,v=f.querySelector("input").value.trim().replace(/\s*\(C\)$/,""),orig=key.replace(" (C)","");const n={...S.names};
  if(!v||v===orig)delete n[key];else n[key]=v;
  f.querySelector(".msg").textContent="Saving…";
  try{await setDoc(doc(S.fs,"x","names"),n)}catch(err){f.querySelector(".msg").className="msg err";f.querySelector(".msg").textContent="Could not rename."}});
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["live","matches","table","awards","teams"].includes(h)){S.view=h;render()}});
-{const h=location.hash.slice(1);if(["live","matches","table","awards","teams"].includes(h))S.view=h}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["live","matches","table","awards","teams","watch"].includes(h)){S.view=h;render()}});
+{const h=location.hash.slice(1);if(["live","matches","table","awards","teams","watch"].includes(h))S.view=h}
 render();
 
 /* ---- live data (Firebase) ---- */
@@ -434,6 +470,7 @@ $("#lgf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#lgm
   onSnapshot(collection(S.fs,"m"),snap=>{clearTimeout(to);const m={};snap.forEach(d=>{const v=d.data();m[v.id||d.id]=v});S.m=m;sync.textContent=S.admin?"Live · Admin":"Live";sync.className="pill";if(!D)render()},
    err=>{clearTimeout(to);sync.textContent="Connection problem";sync.className="pill off"});
   onSnapshot(doc(S.fs,"x","extra"),d=>{S.extra=d.exists()?{...d.data()}:{};if(!D)render()},()=>{});
+  onSnapshot(doc(S.fs,"x","stream"),d=>{S.stream=d.exists()?d.data().url||"":"";renderStream()},()=>{});
   onSnapshot(doc(S.fs,"x","names"),d=>{S.names=d.exists()?{...d.data()}:{};if(!D)render()},()=>{});
  }catch(e){clearTimeout(to);sync.textContent="Live scores unavailable";sync.className="pill off"}})();
 }
