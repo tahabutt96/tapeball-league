@@ -50,7 +50,7 @@ nav .wrap{display:flex;gap:4px;overflow-x:auto}
  .tab[aria-current=true]{color:var(--gold)}
  .tab[aria-current=true] svg{background:rgba(255,196,0,.16);transform:translateY(-1px)}
  .tab:active svg{transform:scale(.92)}
- body main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+ html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 </style>
 <header>
@@ -75,7 +75,8 @@ nav .wrap{display:flex;gap:4px;overflow-x:auto}
 </div></nav>
 
 <style>
-main{padding:22px 0 60px}
+main.wrap{padding-top:24px;padding-bottom:60px}
+@media(max-width:560px){main.wrap{padding-top:18px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
 .grid{display:grid;gap:16px}
 @media(min-width:860px){.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
