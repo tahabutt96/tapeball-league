@@ -68,7 +68,6 @@ nav .wrap{display:flex;gap:4px;overflow-x:auto}
 <div class="brand"><img src="assets/bitdev-logo-light.svg" alt="Bit-Dev" width="139" height="30"><span class="x" aria-hidden="true">×</span><img class="sl" src="assets/sandline-logo-light.png" alt="Sandline" width="115" height="22"><h1 class="sr">BitDev × Sandline Tape Ball League</h1></div>
 <div class="hbtns">
 <span class="pill off" id="sync">Connecting…</span>
-<button class="btn ghost" id="scorerBtn" aria-pressed="false" hidden>Admin mode</button>
 <button class="btn ghost" id="loginBtn">Admin login</button>
 </div>
 </div>
@@ -239,7 +238,7 @@ const OVERS=4, QUOTA=OVERS*6;
 const S={m:{},extra:{},names:{},db:null,scorer:false,admin:false,view:"live"};
 try{S.scorer=localStorage.getItem("tbl_scorer")==="1"}catch(e){}
 const $=s=>document.querySelector(s);
-const ED=()=>S.admin&&S.scorer;
+const ED=()=>S.admin;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const team=id=>TEAMS.find(t=>t.id===id);
 const tname=id=>team(id)?.name||"TBD";
@@ -340,8 +339,7 @@ function vTeams(){return `<div class="grid" style="grid-template-columns:repeat(
  ${ED()?`<form data-add="${t.id}" style="display:flex;gap:6px;margin-top:10px"><input type="text" placeholder="Add player" aria-label="Add player to ${esc(t.name)}" required><button class="btn" style="background:var(--gold);color:#111;border-color:var(--gold)">Add</button></form>`:""}</div>`).join("")}</div><p class="muted" style="margin-top:14px">Umpire for all matches: Zahid bhai</p>`}
 function render(){const v={live:vLive,matches:vMatches,table:vTable,awards:vAwards,teams:vTeams}[S.view]||vLive;$("#view").innerHTML=v();
  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-current",b.dataset.v===S.view));
- if(S.view==="matches"&&S.open)$("#detail").innerHTML=card(mdoc(S.open));
- const sb=$("#scorerBtn");sb.hidden=!S.admin;sb.setAttribute("aria-pressed",ED());sb.textContent=ED()?"Admin mode: ON":"Admin mode"}
+ if(S.view==="matches"&&S.open)$("#detail").innerHTML=card(mdoc(S.open));}
 
 /* ---- editor ---- */
 let D=null,K=0;
@@ -415,7 +413,6 @@ $("#view").addEventListener("submit",async e=>{const f=e.target.closest("[data-r
  if(!v||v===orig)delete n[key];else n[key]=v;
  f.querySelector(".msg").textContent="Saving…";
  try{await setDoc(doc(S.fs,"x","names"),n)}catch(err){f.querySelector(".msg").className="msg err";f.querySelector(".msg").textContent="Could not rename."}});
-$("#scorerBtn").addEventListener("click",()=>{S.scorer=!S.scorer;try{localStorage.setItem("tbl_scorer",S.scorer?"1":"0")}catch(e){}render()});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["live","matches","table","awards","teams"].includes(h)){S.view=h;render()}});
 {const h=location.hash.slice(1);if(["live","matches","table","awards","teams"].includes(h))S.view=h}
 render();
@@ -432,7 +429,7 @@ $("#lgf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#lgm
  if(FIREBASE_CONFIG.apiKey.startsWith("PASTE")){sync.textContent="Setup needed: add Firebase config";lb.hidden=true;return}
  const to=setTimeout(()=>{sync.textContent="Offline: showing schedule only";sync.className="pill off"},10000);
  try{const app=initializeApp(FIREBASE_CONFIG);S.fs=getFirestore(app);S.auth=getAuth(app);
-  onAuthStateChanged(S.auth,u=>{S.admin=!!u;if(S.admin){try{if(localStorage.getItem("tbl_scorer")===null)S.scorer=true}catch(e){S.scorer=true}}authUI();
+  onAuthStateChanged(S.auth,u=>{S.admin=!!u;authUI();
    sync.textContent=S.admin?"Live · Admin":"Live";if(!D)render()});
   onSnapshot(collection(S.fs,"m"),snap=>{clearTimeout(to);const m={};snap.forEach(d=>{const v=d.data();m[v.id||d.id]=v});S.m=m;sync.textContent=S.admin?"Live · Admin":"Live";sync.className="pill";if(!D)render()},
    err=>{clearTimeout(to);sync.textContent="Connection problem";sync.className="pill off"});
