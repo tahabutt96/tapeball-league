@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tape Ball League Live</title>
 <meta name="claude:search" content="A live cricket scoreboard for a four-team tape ball league: schedule, over-by-over scorecards, points table with net run rate, and award leaderboards for best batsman, best bowler, most sixes and player of the match. Admins edit each match's batting and bowling figures after every over and everyone else watches the update. Black and gold sports look, like a stadium scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,6 +40,18 @@ nav{position:sticky;top:0;z-index:5;background:#111;border-bottom:1px solid var(
 nav .wrap{display:flex;gap:4px;overflow-x:auto}
 .tab{flex:none;min-height:48px;padding:0 16px;border:0;background:none;color:var(--mute);font-weight:700;cursor:pointer;border-bottom:3px solid transparent}
 .tab[aria-current=true]{color:var(--gold);border-color:var(--gold)}
+.tab svg,.tab .sm{display:none}
+@media(max-width:560px){
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:10;background:rgba(15,15,15,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
+ nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 8px 6px;overflow:visible}
+ .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:2px 0;border:0;border-radius:14px;font-size:11.5px;font-weight:700;letter-spacing:.1px;color:#8a8a8a;-webkit-tap-highlight-color:transparent;transition:color .15s}
+ .tab svg{display:block;width:22px;height:22px;padding:5px 16px;box-sizing:content-box;border-radius:999px;transition:background .2s,transform .2s}
+ .tab .lg{display:none}.tab .sm{display:inline}
+ .tab[aria-current=true]{color:var(--gold)}
+ .tab[aria-current=true] svg{background:rgba(255,196,0,.16);transform:translateY(-1px)}
+ .tab:active svg{transform:scale(.92)}
+ body main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+}
 </style>
 <header>
 <div class="wrap">
@@ -55,11 +67,11 @@ nav .wrap{display:flex;gap:4px;overflow-x:auto}
 </div>
 </header>
 <nav aria-label="Sections"><div class="wrap" id="tabs">
-<button class="tab" data-v="live">Live</button>
-<button class="tab" data-v="matches">Matches</button>
-<button class="tab" data-v="table">Points table</button>
-<button class="tab" data-v="awards">Awards</button>
-<button class="tab" data-v="teams">Teams</button>
+<button class="tab" data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg><span class="lg">Live</span><span class="sm">Live</span></button>
+<button class="tab" data-v="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span class="lg">Matches</span><span class="sm">Matches</span></button>
+<button class="tab" data-v="table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span class="lg">Points table</span><span class="sm">Table</span></button>
+<button class="tab" data-v="awards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5.5h2.5a2.5 2.5 0 0 1-2.8 3.9M7 5.5H4.5a2.5 2.5 0 0 0 2.8 3.9"/></svg><span class="lg">Awards</span><span class="sm">Awards</span></button>
+<button class="tab" data-v="teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span class="lg">Teams</span><span class="sm">Teams</span></button>
 </div></nav>
 
 <style>
@@ -96,15 +108,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:560px){
  header{padding:14px 0 12px}
  header p{font-size:13px}
- nav .wrap{gap:0}
- .tab{padding:0 7px;font-size:14px}
  .mrow{grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px}
  .mrow>.tag{grid-column:2;justify-self:start}
  .card{padding:14px}
  table{font-size:14px}
  th,td{padding:7px 4px}
 }
-@media(max-width:360px){.tab{padding:0 5px;font-size:13px}}
+
 </style>
 <main class="wrap" id="view" aria-live="polite"></main>
 
