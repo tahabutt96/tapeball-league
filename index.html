@@ -91,6 +91,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .lb li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .lb{list-style:none;margin:0;padding:0}
 .empty{padding:26px;text-align:center;color:var(--mute)}
+.tm{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.mtime{white-space:nowrap}
+@media(max-width:560px){
+ header{padding:14px 0 12px}
+ header p{font-size:13px}
+ .tab{padding:0 9px;font-size:14px}
+ .mrow{grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px}
+ .mrow>.tag{grid-column:2;justify-self:start}
+ .card{padding:14px}
+ table{font-size:14px}
+ th,td{padding:7px 4px}
+}
+@media(max-width:360px){.tab{padding:0 7px;font-size:13px}}
 </style>
 <main class="wrap" id="view" aria-live="polite"></main>
 
@@ -115,6 +128,17 @@ select,input[type=text],input[type=number]{min-height:44px;font-size:16px;backgr
 .edfoot .btn.ghost{background:transparent;color:var(--ink);border-color:#3a3a3a}
 .msg{font-size:14px;font-weight:600;color:var(--ok);min-height:20px}
 .msg.err{color:#ff9b93}
+@media(max-width:560px){
+ .ed{padding:8px 6px}
+ .edbox{padding:12px;border-radius:14px}
+ .sc{font-size:13px}
+ .sc th{font-size:11px;padding:4px 2px}
+ .sc td{padding:3px 2px}
+ .sc td:first-child{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .sc input{width:46px;min-height:42px;padding:4px 2px}
+ .edfoot .btn{flex:1}
+ .edfoot .msg{flex-basis:100%}
+}
 </style>
 <div class="ed" id="ed" role="dialog" aria-modal="true" aria-label="Edit match"><div class="edbox" id="edbox"></div></div>
 <div class="ed" id="lg" role="dialog" aria-modal="true" aria-label="Admin login"><form class="edbox" id="lgf" style="max-width:420px">
@@ -215,7 +239,7 @@ function vLive(){const live=SCHED.map(s=>mdoc(s.id)).filter(m=>m.status==="live"
  h+=`<h2 style="font-size:22px;margin:26px 0 10px">Latest results</h2>`+(SCHED.map(s=>mdoc(s.id)).filter(m=>m.status==="done").reverse().map(mRow).join("")||'<div class="card empty">No results yet</div>');
  return h}
 function mRow(m){const r=result(m);return `<button class="mrow" data-open="${m.id}" style="margin-bottom:10px"><div class="mtime">${esc(m.t)}<div class="muted" style="font-weight:600">${esc(m.n)}</div></div>
- <div><div class="vs" style="font-size:17px">${dot(m.a)}${esc(tname(m.a))} <span class="muted">vs</span> ${dot(m.b)}${esc(tname(m.b))}</div>
+ <div><div class="vs" style="font-size:17px"><span class="tm">${dot(m.a)}${esc(tname(m.a))}</span> <span class="muted">vs</span> <span class="tm">${dot(m.b)}${esc(tname(m.b))}</span></div>
  ${m.inn.length?`<div class="muted">${esc(scoreLine(m,0))}${m.inn[1]?" · "+esc(scoreLine(m,1)):""}</div>`:""}${r?`<div class="res">${esc(r.txt)}</div>`:""}</div>${stag(m.status)}</button>`}
 function vMatches(){return `<h2 style="font-size:22px;margin-bottom:12px">Schedule · 4 overs a side</h2>${SCHED.map(s=>mRow(mdoc(s.id))).join("")}<p class="muted">Final: top 2 teams on the points table. Win 2 points, tie 1. Equal points are split by net run rate.</p><div id="detail"></div>`}
 function card(m){const r=result(m);let h=`<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="font-size:20px">${esc(m.n)}: ${esc(tname(m.a))} vs ${esc(tname(m.b))}</h3>${stag(m.status)}</div>${r?`<div class="res" style="font-size:16px;margin-top:4px">${esc(r.txt)}</div>`:""}`;
