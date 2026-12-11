@@ -261,7 +261,7 @@ const SCHED=[
  {id:"M5",n:"Match 5",t:"10:45 PM",a:"thu",b:"tit"},{id:"M6",n:"Match 6",t:"11:10 PM",a:"str",b:"war"},
  {id:"F",n:"Final",t:"11:35 PM",a:"",b:"",final:true}];
 const OVERS=4, QUOTA=OVERS*6;
-const S={m:{},extra:{},names:{},stream:"",db:null,scorer:false,admin:false,view:"live"};
+const S={m:{},extra:{},names:{},stream:"",email:"",canWrite:null,streamMsg:"",db:null,scorer:false,admin:false,view:"live"};
 try{S.scorer=localStorage.getItem("tbl_scorer")==="1"}catch(e){}
 const $=s=>document.querySelector(s);
 const ED=()=>S.admin;
@@ -368,7 +368,7 @@ let ytCur=null;
 function renderStream(){const box=$("#yt"),id=ytId(S.stream);box.hidden=S.view!=="watch";
  const wt=document.querySelector('.tab[data-v="watch"]');if(wt)wt.dataset.on=id?"1":"";
  if(id!==ytCur){ytCur=id;$("#ytv").innerHTML=id?`<div class="ythd"><i></i>Watch live</div><div class="ytf"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0" title="Live stream" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="card empty"><b style="display:block;color:var(--ink);font-size:18px;margin-bottom:4px">No live stream right now</b>When the match is streamed on YouTube it will play here.</div>`}
- const want=ED()?"a":"";if($("#yta").dataset.k!==want+"|"+S.stream){$("#yta").dataset.k=want+"|"+S.stream;$("#yta").innerHTML=ED()?`<form class="yta" data-stream><b>YouTube live link (admin)</b><input type="text" inputmode="url" autocomplete="off" placeholder="Paste YouTube live URL" value="${esc(S.stream||"")}" aria-label="YouTube live URL"><button class="btn">${id?"Update":"Go live"}</button>${id?'<button type="button" class="btn ghost" data-stream-off>Remove</button>':""}<span class="msg"></span></form>`:""}}
+ const want=ED()?"a":"";const k=want+"|"+S.stream+"|"+S.streamMsg+"|"+S.email;if($("#yta").dataset.k!==k){$("#yta").dataset.k=k;$("#yta").innerHTML=ED()?`<form class="yta" data-stream><b>YouTube live link (admin)</b><input type="text" inputmode="url" autocomplete="off" placeholder="Paste YouTube live URL" value="${esc(S.stream||"")}" aria-label="YouTube live URL"><button class="btn">${id?"Update":"Go live"}</button>${id?'<button type="button" class="btn ghost" data-stream-off>Remove</button>':""}<span class="msg${S.streamMsg.startsWith("!")?" err":""}">${esc(S.streamMsg.replace(/^!/,""))}</span><span class="muted" style="flex-basis:100%;font-size:12px">Logged in as ${esc(S.email)}</span></form>`:""}}
 function render(){renderStream();const v={live:vLive,matches:vMatches,table:vTable,awards:vAwards,teams:vTeams,watch:()=>""}[S.view]||vLive;$("#view").innerHTML=v();
  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-current",b.dataset.v===S.view));
  if(S.view==="matches"&&S.open)$("#detail").innerHTML=card(mdoc(S.open));}
@@ -408,7 +408,7 @@ function readEd(){const i=D.inn[K];
 async function save(){readEd();const msg=$("#msg");if(!S.fs||!S.admin){msg.className="msg err";msg.textContent="Not connected or not logged in as admin.";return}
  msg.className="msg";msg.textContent="Saving…";
  try{await setDoc(doc(S.fs,"m",D.id),{id:D.id,a:D.a,b:D.b,status:D.status,inn:D.inn,potm:D.potm,toss:D.toss&&D.toss.w?D.toss:null,at:Date.now()});msg.textContent="Saved. Everyone now sees this.";drawEd();$("#msg").textContent="Saved. Everyone now sees this."}
- catch(e){msg.className="msg err";msg.textContent="Could not save. Only admins can update scores."}}
+ catch(e){msg.className="msg err";msg.textContent="Could not save: "+S.email+" is not on the admin list in Firebase rules."}}
 $("#ed").addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-x]")||t===$("#ed")){$("#ed").classList.remove("on");D=null;render();return}
  if(t.closest("[data-k]")){readEd();K=+t.closest("[data-k]").dataset.k;if(K===1&&!D.inn[0])K=0;drawEd();return}
@@ -440,9 +440,9 @@ $("#view").addEventListener("click",e=>{const b=e.target.closest("[data-ren]");i
  li.innerHTML=`<form class="renf" data-renf><input type="text" aria-label="New name" maxlength="40" value="${esc(clean(key))}"><button class="btn">Save</button><button type="button" class="btn ghost" data-renx>Cancel</button><span class="msg"></span></form>`;
  const f=li.querySelector("form");f.dataset.key=key;const i=f.querySelector("input");i.focus();i.select()});
 $("#view").addEventListener("click",e=>{if(e.target.closest("[data-renx]"))render();const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
-async function setStream(url,msg){if(!S.fs||!ED())return;msg.className="msg";msg.textContent="Saving…";try{await setDoc(doc(S.fs,"x","stream"),{url,at:Date.now()})}catch(e){msg.className="msg err";msg.textContent="Could not save."}}
+async function setStream(url,msg){if(!S.fs||!ED())return;S.streamMsg="Saving…";renderStream();try{await setDoc(doc(S.fs,"x","stream"),{url,at:Date.now()});S.streamMsg=url?"Live video published.":"Live video removed."}catch(e){S.streamMsg="!Not saved: "+S.email+" is not on the admin list in Firebase rules."}renderStream()}
 $("#yta").addEventListener("submit",e=>{e.preventDefault();const f=e.target,u=f.querySelector("input").value.trim(),msg=f.querySelector(".msg");
- if(!ytId(u)){msg.className="msg err";msg.textContent="That doesn't look like a YouTube link.";return}setStream(u,msg)});
+ if(!ytId(u)){S.streamMsg="!That doesn't look like a YouTube link.";renderStream();return}setStream(u,msg)});
 $("#yta").addEventListener("click",e=>{if(e.target.closest("[data-stream-off]"))setStream("",$("#yta .msg"))});
 $("#view").addEventListener("submit",async e=>{const f=e.target.closest("[data-renf]");if(!f)return;e.preventDefault();if(!S.fs||!ED())return;
  const key=f.dataset.key,v=f.querySelector("input").value.trim().replace(/\s*\(C\)$/,""),orig=key.replace(" (C)","");const n={...S.names};
@@ -455,7 +455,10 @@ render();
 
 /* ---- live data (Firebase) ---- */
 const lb=$("#loginBtn");
-function authUI(){lb.textContent=S.admin?"Log out":"Admin login";}
+function authUI(){lb.textContent=S.admin?"Log out":"Admin login";lb.title=S.admin?"Logged in as "+S.email:""}
+function syncUI(){const sy=$("#sync");if(!S.conn&&!S.admin)return;
+ if(S.admin&&S.canWrite===false){sy.textContent="Can't save: "+S.email+" isn't an admin";sy.className="pill off"}
+ else{sy.textContent=S.admin?"Live · Admin":"Live";sy.className="pill"}renderStream()}
 lb.addEventListener("click",async()=>{if(S.admin){try{await signOut(S.auth)}catch(e){}return}$("#lgm").textContent="";$("#lg").classList.add("on");setTimeout(()=>$("#lge").focus(),30)});
 $("#lgx").addEventListener("click",()=>$("#lg").classList.remove("on"));
 $("#lgf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#lgm");m.className="msg";m.textContent="Logging in…";
@@ -465,9 +468,9 @@ $("#lgf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#lgm
  if(FIREBASE_CONFIG.apiKey.startsWith("PASTE")){sync.textContent="Setup needed: add Firebase config";lb.hidden=true;return}
  const to=setTimeout(()=>{sync.textContent="Offline: showing schedule only";sync.className="pill off"},10000);
  try{const app=initializeApp(FIREBASE_CONFIG);S.fs=getFirestore(app);S.auth=getAuth(app);
-  onAuthStateChanged(S.auth,u=>{S.admin=!!u;authUI();
-   sync.textContent=S.admin?"Live · Admin":"Live";if(!D)render()});
-  onSnapshot(collection(S.fs,"m"),snap=>{clearTimeout(to);const m={};snap.forEach(d=>{const v=d.data();m[v.id||d.id]=v});S.m=m;sync.textContent=S.admin?"Live · Admin":"Live";sync.className="pill";if(!D)render()},
+  onAuthStateChanged(S.auth,u=>{S.admin=!!u;S.email=u?.email||"";S.canWrite=null;if(u){setDoc(doc(S.fs,"x","ping"),{at:Date.now()}).then(()=>{S.canWrite=true;syncUI()},()=>{S.canWrite=false;syncUI()})}authUI();
+   syncUI();if(!D)render()});
+  onSnapshot(collection(S.fs,"m"),snap=>{clearTimeout(to);S.conn=true;const m={};snap.forEach(d=>{const v=d.data();m[v.id||d.id]=v});S.m=m;syncUI();if(!D)render()},
    err=>{clearTimeout(to);sync.textContent="Connection problem";sync.className="pill off"});
   onSnapshot(doc(S.fs,"x","extra"),d=>{S.extra=d.exists()?{...d.data()}:{};if(!D)render()},()=>{});
   onSnapshot(doc(S.fs,"x","stream"),d=>{S.stream=d.exists()?d.data().url||"":"";renderStream()},()=>{});
