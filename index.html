@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tape Ball League Live</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="theme-color" content="#0b0b0b">
 <meta name="claude:search" content="A live cricket scoreboard for a four-team tape ball league: schedule, over-by-over scorecards, points table with net run rate, and award leaderboards for best batsman, best bowler, most sixes and player of the match. Admins edit each match's batting and bowling figures after every over and everyone else watches the update. Black and gold sports look, like a stadium scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
@@ -26,7 +29,14 @@ h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
 <body>
 
 <style>
-header{background:linear-gradient(135deg,#ffc400,#f2a900);color:#111;padding:18px 0 14px}
+header{background:#0b0b0b;color:var(--ink);padding:12px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{display:block;height:30px;width:auto}
+.brand .sl{height:22px}
+.brand .x{color:var(--gold);font-weight:900;font-size:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header .btn.ghost{color:var(--gold);border-color:var(--gold2)}
+header .pill{background:#1d1d1d}
 header .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 header h1{font-size:clamp(22px,4.4vw,34px);font-weight:900;font-style:italic;letter-spacing:-.5px}
 header p{margin:2px 0 0;font-size:14px;font-weight:600}
@@ -55,10 +65,7 @@ nav .wrap{display:flex;gap:4px;overflow-x:auto}
 </style>
 <header>
 <div class="wrap">
-<div>
-<h1>BitDev × Sandline Tape Ball League</h1>
-<p>Friday 11 Dec · 9 PM – 12 AM · 4 overs a side · Umpire: Zahid bhai</p>
-</div>
+<div class="brand"><img src="assets/bitdev-logo-light.svg" alt="Bit-Dev" width="139" height="30"><span class="x" aria-hidden="true">×</span><img class="sl" src="assets/sandline-logo-light.png" alt="Sandline" width="115" height="22"><h1 class="sr">BitDev × Sandline Tape Ball League</h1></div>
 <div class="hbtns">
 <span class="pill off" id="sync">Connecting…</span>
 <button class="btn ghost" id="scorerBtn" aria-pressed="false" hidden>Admin mode</button>
@@ -76,7 +83,14 @@ nav .wrap{display:flex;gap:4px;overflow-x:auto}
 
 <style>
 main.wrap{padding-top:24px;padding-bottom:60px}
-@media(max-width:560px){main.wrap{padding-top:18px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+.foot{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center;padding:18px 0 26px}
+.foot b{color:var(--ink);font-weight:700}
+.renf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.renf input{flex:1 1 140px;min-height:40px;font-size:16px;background:#0b0b0b;border:1px solid #3a3a3a;border-radius:10px;padding:4px 10px}
+.renf .btn{min-height:40px;padding:4px 12px;background:var(--gold);color:#111;border-color:var(--gold)}
+.renf .btn.ghost{background:none;color:var(--ink);border-color:#3a3a3a}
+.rm.ren{border-color:#4a4a4a;color:var(--mute)}
+@media(max-width:560px){main.wrap{padding-top:18px;padding-bottom:28px}.foot{padding-bottom:calc(92px + env(safe-area-inset-bottom))}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
 .grid{display:grid;gap:16px}
 @media(min-width:860px){.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
@@ -104,10 +118,51 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .lb li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .lb{list-style:none;margin:0;padding:0}
 .empty{padding:26px;text-align:center;color:var(--mute)}
+/* ---- match-night banner (from the Team Split poster) ---- */
+.bn{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"top top" "home away" "bar bar";border-radius:22px;border:2px solid #000;margin-bottom:22px;color:#111;
+ background:repeating-conic-gradient(from 0deg at 72% 58%,#1b1b1b 0 6deg,#121212 6deg 15deg)}
+.bn-home{grid-area:home;position:relative;padding:6px clamp(16px,3vw,40px) 18px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;justify-content:center}
+.bn-home::before{content:"";position:absolute;z-index:-1;top:-120%;bottom:-120%;left:-40%;right:-7%;transform:skewX(-11deg);
+ background:repeating-conic-gradient(from 0deg at 38% 52%,#ffcb22 0 6deg,#ffc000 6deg 15deg);border-right:9px solid #fff}
+.bn-away{grid-area:away;padding:6px clamp(16px,3vw,40px) 18px clamp(40px,7vw,90px);display:flex;flex-direction:column;align-items:flex-end;gap:12px;justify-content:center;text-align:right}
+.bn-top{grid-area:top;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:clamp(16px,2.4vw,28px) clamp(16px,3vw,40px) 4px}
+.bn-top img{height:clamp(26px,3.4vw,40px);width:auto;display:block}
+.bn-chip{background:var(--gold);color:#111;font-weight:900;font-style:italic;font-size:clamp(13px,1.9vw,22px);letter-spacing:.5px;padding:6px 18px;transform:skewX(-8deg);box-shadow:5px 5px 0 #fff;white-space:nowrap}
+.bn-tag{background:#111;color:var(--gold);font-weight:800;font-size:clamp(11px,1.2vw,14px);letter-spacing:3px;padding:5px 14px;border-radius:6px;transform:skewX(-8deg)}
+.bn-tag.alt{background:var(--gold);color:#111}
+.bn-name{display:block;font-weight:900;font-style:italic;line-height:.92;letter-spacing:-1px;font-size:clamp(40px,6.6vw,86px);color:#111;text-shadow:5px 5px 0 #fff}
+.bn-name.alt{color:var(--gold);text-shadow:5px 5px 0 #6e5200}
+.bn-away .slogo{height:clamp(18px,2.2vw,26px);width:auto;opacity:.95}
+.bn-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%) rotate(-6deg);width:clamp(96px,12vw,150px);z-index:2;filter:drop-shadow(5px 6px 0 #000)}
+.bn-vs svg{display:block;width:100%;height:auto}
+.bn-ball{position:absolute;top:clamp(18px,3vw,34px);left:36%;width:clamp(44px,6vw,72px);z-index:1}
+.bn-bar{grid-area:bar;position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:6px clamp(12px,4vw,56px) clamp(14px,2vw,22px);padding:12px clamp(16px,2.4vw,28px);background:#111;color:#fff;border-radius:999px;border:3px solid #fff;box-shadow:0 0 0 3px #111,6px 6px 0 3px var(--gold)}
+.bn-when{display:flex;align-items:center;gap:10px;color:var(--gold);font-weight:900;font-style:italic;font-size:clamp(17px,2.3vw,28px)}
+.bn-when svg{width:1.1em;height:1.1em;flex:none}
+.bn-cta{font-weight:800;letter-spacing:1px;font-size:clamp(12px,1.4vw,16px)}
+.bn-meta{margin:-12px 0 20px;text-align:center;font-size:13px;font-weight:600;color:var(--mute)}
+.bn-trophy{position:absolute;left:31%;bottom:clamp(104px,11vw,130px);width:clamp(78px,9vw,108px);aspect-ratio:1;border-radius:50%;background:#111;border:3px dashed var(--gold);outline:5px solid #fff;display:grid;place-items:center;text-align:center;color:var(--gold);font-weight:900;font-style:italic;font-size:clamp(11px,1.2vw,14px);line-height:1.05;transform:rotate(-12deg);z-index:2}
+.bn-trophy small{display:block;font-size:.62em;color:#fff;font-style:normal;font-weight:700}
+@media(max-width:640px){
+ .bn{grid-template-columns:1fr;grid-template-areas:"top" "home" "away" "bar"}
+ .bn-home{align-items:center;text-align:center;padding:10px 16px 46px}
+ .bn-home::before{top:-200%;bottom:0;left:-20%;right:-20%;transform:skewY(-6deg);transform-origin:left bottom;border-right:0;border-bottom:7px solid #fff}
+ .bn-away{align-items:center;text-align:center;padding:42px 16px 14px}
+ .bn-vs{top:auto;bottom:auto;position:relative;grid-area:away;align-self:start;justify-self:center;left:auto;transform:translateY(-58%) rotate(-6deg);width:92px;margin-bottom:-60px}
+ .bn-name{font-size:clamp(40px,12.5vw,58px)}
+ .bn-chip{font-size:12px;padding:5px 12px;box-shadow:4px 4px 0 #fff}
+ .bn-ball,.bn-trophy{display:none}
+ .bn-bar{justify-content:center;text-align:center;border-radius:18px}
+}
 .tm{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .mtime{white-space:nowrap}
 @media(max-width:560px){
- header{padding:14px 0 12px}
+ header{padding:10px 0}
+ header .wrap{flex-wrap:nowrap;gap:8px}
+ .brand{gap:7px}.brand img{height:21px}.brand .sl{height:15px}.brand .x{font-size:14px}
+ header .btn{min-height:40px;padding:6px 12px;font-size:14px}
+ header .pill{padding:5px 9px;font-size:12px}
+ .hbtns{gap:6px;flex-wrap:nowrap}
  header p{font-size:13px}
  .mrow{grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px}
  .mrow>.tag{grid-column:2;justify-self:start}
@@ -118,6 +173,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
 </style>
 <main class="wrap" id="view" aria-live="polite"></main>
+<footer class="foot"><div class="wrap">Developed by <b>Muhammad Taha Butt</b> · © 2026</div></footer>
 
 <style>
 .ed{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:none;overflow:auto;padding:16px 10px}
@@ -140,6 +196,8 @@ select,input[type=text],input[type=number]{min-height:44px;font-size:16px;backgr
 .edfoot .btn.ghost{background:transparent;color:var(--ink);border-color:#3a3a3a}
 .msg{font-size:14px;font-weight:600;color:var(--ok);min-height:20px}
 .msg.err{color:#ff9b93}
+.edfoot .btn.ghost.danger{color:#ff9b93;border-color:#5a2a27;margin-right:auto}
+.rm{margin-left:6px;font-size:12px;font-weight:700;padding:2px 10px;min-height:28px;border-radius:999px;border:1px solid #5a2a27;background:none;color:#ff9b93;cursor:pointer}
 @media(max-width:560px){
  .ed{padding:8px 6px}
  .edbox{padding:12px;border-radius:14px}
@@ -161,7 +219,7 @@ select,input[type=text],input[type=number]{min-height:44px;font-size:16px;backgr
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,onSnapshot,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 /* ==== PASTE YOUR FIREBASE CONFIG HERE (Project settings → Your apps → Web app) ==== */
 const FIREBASE_CONFIG={apiKey:"AIzaSyCcStK479UEOYlY_uiTgVa0A7uZSNmGpTY",authDomain:"tapeball-league.firebaseapp.com",projectId:"tapeball-league",storageBucket:"tapeball-league.firebasestorage.app",messagingSenderId:"617570189415",appId:"1:617570189415:web:e625202da012c9361054c2"};
@@ -178,7 +236,7 @@ const SCHED=[
  {id:"M5",n:"Match 5",t:"10:45 PM",a:"thu",b:"tit"},{id:"M6",n:"Match 6",t:"11:10 PM",a:"str",b:"war"},
  {id:"F",n:"Final",t:"11:35 PM",a:"",b:"",final:true}];
 const OVERS=4, QUOTA=OVERS*6;
-const S={m:{},extra:{},db:null,scorer:false,admin:false,view:"live"};
+const S={m:{},extra:{},names:{},db:null,scorer:false,admin:false,view:"live"};
 try{S.scorer=localStorage.getItem("tbl_scorer")==="1"}catch(e){}
 const $=s=>document.querySelector(s);
 const ED=()=>S.admin&&S.scorer;
@@ -186,7 +244,8 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const team=id=>TEAMS.find(t=>t.id===id);
 const tname=id=>team(id)?.name||"TBD";
 const roster=id=>{const t=team(id);return t?[...t.p,...(S.extra[id]||[])]:[]};
-const clean=n=>n.replace(" (C)","");
+const disp=n=>S.names[n]?S.names[n]+(n.endsWith(" (C)")?" (C)":""):n;
+const clean=n=>disp(n).replace(" (C)","");
 const ov=b=>Math.floor(b/6)+"."+(b%6);
 const toBalls=s=>{s=String(s||"0").trim();const [o,r]=s.split(".");return (parseInt(o)||0)*6+Math.min(5,parseInt(r)||0)};
 const num=v=>Math.max(0,parseInt(v)||0);
@@ -212,36 +271,33 @@ function players(){const P={};for(const s of SCHED){const m=mdoc(s.id);for(const
  return Object.values(P)}
 const dot=id=>`<span class="dot" style="background:${team(id)?.col||"#555"}"></span>`;
 const stag=st=>st==="live"?'<span class="tag live">LIVE</span>':st==="done"?'<span class="tag done">Completed</span>':'<span class="tag">Upcoming</span>';
+const tossLine=m=>m.toss&&m.toss.w&&(m.toss.w===m.a||m.toss.w===m.b)?`${tname(m.toss.w)} won the toss and chose to ${m.toss.d==="bowl"?"bowl":"bat"}`:"";
 function scoreLine(m,k){const i=m.inn[k];if(!i)return "";const x=innTot(i);return `${esc(tname(i.team))} ${x.r}/${x.w} (${ov(x.b)})`}
 
 
-function waText(){const L=[];L.push("🏏 *TAPE BALL LEAGUE – LIVE UPDATE* 🏆");
- for(const s of SCHED){const m=mdoc(s.id);if(m.status==="upcoming")continue;const r=result(m);
-  L.push("");L.push(`*${m.n}* · ${tname(m.a)} vs ${tname(m.b)}${m.status==="live"?" 🔴 LIVE":""}`);
-  m.inn.forEach((i,k)=>{const x=innTot(i);L.push(`${tname(i.team)}: ${x.r}/${x.w} (${ov(x.b)} ov)`)});
-  if(m.status==="live"&&m.inn.length===2){const t=innTot(m.inn[0]).r+1,x=innTot(m.inn[1]);L.push(`Need ${Math.max(0,t-x.r)} from ${QUOTA-x.b} balls`)}
-  if(r)L.push(`✅ ${r.txt}`);const pm=m.inn.length&&m.status==="done"?mvp(m):"";if(pm)L.push(`🌟 Player of the match: ${clean(pm)}`)}
- const nxt=SCHED.map(s=>mdoc(s.id)).find(m=>m.status==="upcoming");if(nxt){L.push("");L.push(`⏭️ Next: ${nxt.n} · ${nxt.t} · ${tname(nxt.a)} vs ${tname(nxt.b)}`)}
- L.push("");L.push("📊 *Points table*");table().forEach((x,i)=>L.push(`${i+1}. ${tname(x.id)} – ${x.pts} pts (P${x.p} W${x.w}) NRR ${(x.nrr>=0?"+":"")+x.nrr.toFixed(2)}`));
- const P=players(),bat=[...P].filter(x=>x.r).sort((a,b)=>b.r-a.r||a.b-b.b),bowl=[...P].filter(x=>x.bb).sort((a,b)=>b.w-a.w||a.rc/a.bb-b.rc/b.bb),six=[...P].filter(x=>x.s6).sort((a,b)=>b.s6-a.s6);
- L.push("");L.push("🏆 *Leaders*");
- if(bat[0])L.push(`🏏 Most runs: ${clean(bat[0].p)} – ${bat[0].r} (${bat[0].b})`);
- if(bowl[0])L.push(`🎯 Most wickets: ${clean(bowl[0].p)} – ${bowl[0].w}/${bowl[0].rc}`);
- if(six[0])L.push(`💥 Most sixes: ${clean(six[0].p)} – ${six[0].s6}`);
- const f=mdoc("F"),fr=result(f);if(fr&&!fr.tie){L.push("");L.push(`👑 *CHAMPIONS: ${tname(fr.win).toUpperCase()}*`);const pm=mvp(f);if(pm)L.push(`🌟 Player of the Match (Final): ${clean(pm)}`)}
- return L.join("\n")}
-function waBox(){return ED()?`<div class="card" style="margin-bottom:16px;border-color:var(--gold2)"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b>Share with players without Claude</b><div class="muted">Copies the latest scores, table and leaders as a WhatsApp message.</div></div><button class="btn" style="background:var(--gold);color:#111;border-color:var(--gold)" data-wa>Copy WhatsApp update</button></div><div id="waOut"></div></div>`:""}
 /* ---- views ---- */
+const BALL='<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M4 26h34M14 40h26M4 54h34" stroke="#111" stroke-width="6" stroke-linecap="round" opacity=".55"/><circle cx="82" cy="40" r="34" fill="#fff" stroke="#111" stroke-width="5"/><path d="M50 32q32-10 64 0v16q-32-10-64 0z" fill="#e8413a"/><path d="M52 31q30-9 60 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/></svg>';
+const VS='<svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100,4 118,40 156,20 150,62 194,64 162,96 196,124 152,130 164,174 124,158 112,198 92,162 60,190 58,148 14,152 40,118 4,92 44,80 28,40 72,52" fill="#fff" stroke="#111" stroke-width="8" stroke-linejoin="round"/><text x="100" y="122" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="900" font-style="italic" font-size="68" fill="#111">VS</text></svg>';
+const CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2.5"/></svg>';
+function banner(){return `<section class="bn" aria-label="BitDev XI versus Sandline Strikers, tape ball tournament, Friday 11 December, 9 PM to 12 AM">
+ <div class="bn-top"><img src="assets/bitdev-logo-dark.svg" alt="Bit-Dev" width="186" height="40"><span class="bn-chip">TAPE BALL TOURNAMENT</span></div>
+ <div class="bn-ball">${BALL}</div>
+ <div class="bn-home"><span class="bn-tag">HOME TEAM</span><b class="bn-name">BITDEV<br>XI</b></div>
+ <div class="bn-vs">${VS}</div>
+ <div class="bn-away"><span class="bn-tag alt">AWAY TEAM</span><b class="bn-name alt">SANDLINE<br>STRIKERS</b><img class="slogo" src="assets/sandline-logo-light.png" alt="Sandline" width="136" height="26"></div>
+ <div class="bn-trophy"><span>TROPHIES<small>&amp; certificates</small></span></div>
+ <div class="bn-bar"><span class="bn-when">${CLOCK}FRIDAY 11 DEC · 9 PM – 12 AM</span><span class="bn-cta">COME SUPPORT YOUR TEAM!</span></div>
+ </section><p class="bn-meta">4 overs a side · 4 teams · Umpire: Zahid bhai</p>`}
 function vLive(){const live=SCHED.map(s=>mdoc(s.id)).filter(m=>m.status==="live");
  const next=SCHED.map(s=>mdoc(s.id)).find(m=>m.status==="upcoming");
- let h="";
+ let h=banner();
  if(!live.length)h+=`<div class="board"><div class="kicker">No match live right now</div><h2 style="font-size:clamp(26px,5vw,40px);margin-top:8px">${next?`Next: ${esc(next.n)} · ${esc(next.t)}`:"All matches finished"}</h2>${next?`<div class="vs" style="margin-top:12px">${dot(next.a)}${esc(tname(next.a))} <span class="muted">vs</span> ${dot(next.b)}${esc(tname(next.b))}</div>`:""}</div>`;
  for(const m of live){const k=m.inn.length-1,i=m.inn[k],x=innTot(i);
   const tgt=k===1?innTot(m.inn[0]).r+1:null;const need=tgt?tgt-x.r:null,left=QUOTA-x.b;
   const bats=Object.entries(i?.bat||{}).filter(([p,v])=>num(v.b)||num(v.r)).sort((a,b)=>num(b[1].r)-num(a[1].r)).slice(0,4);
   const bowl=Object.entries(i?.bowl||{}).filter(([p,v])=>num(v.b)).slice(-3);
   h+=`<div class="board" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="kicker">${esc(m.n)} · ${esc(m.t)}</span>${stag("live")}</div>
-  <div class="vs" style="margin:10px 0">${dot(i?.team)}${esc(tname(i?.team))} batting</div>
+  <div class="vs" style="margin:10px 0">${dot(i?.team)}${esc(tname(i?.team))} batting</div>${tossLine(m)?`<div class="muted" style="margin:-4px 0 8px">🪙 ${esc(tossLine(m))}</div>`:""}
   <div class="bigscore">${x?`${x.r}/${x.w}`:"0/0"}</div>
   <div style="font-size:20px;font-weight:700;margin-top:6px">Overs ${x?ov(x.b):"0.0"} / ${OVERS}</div>
   ${k===0&&m.inn[0]?"":`<div class="muted" style="margin-top:4px">${esc(scoreLine(m,0))}</div>`}
@@ -254,7 +310,7 @@ function mRow(m){const r=result(m);return `<button class="mrow" data-open="${m.i
  <div><div class="vs" style="font-size:17px"><span class="tm">${dot(m.a)}${esc(tname(m.a))}</span> <span class="muted">vs</span> <span class="tm">${dot(m.b)}${esc(tname(m.b))}</span></div>
  ${m.inn.length?`<div class="muted">${esc(scoreLine(m,0))}${m.inn[1]?" · "+esc(scoreLine(m,1)):""}</div>`:""}${r?`<div class="res">${esc(r.txt)}</div>`:""}</div>${stag(m.status)}</button>`}
 function vMatches(){return `<h2 style="font-size:22px;margin-bottom:12px">Schedule · 4 overs a side</h2>${SCHED.map(s=>mRow(mdoc(s.id))).join("")}<p class="muted">Final: top 2 teams on the points table. Win 2 points, tie 1. Equal points are split by net run rate.</p><div id="detail"></div>`}
-function card(m){const r=result(m);let h=`<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="font-size:20px">${esc(m.n)}: ${esc(tname(m.a))} vs ${esc(tname(m.b))}</h3>${stag(m.status)}</div>${r?`<div class="res" style="font-size:16px;margin-top:4px">${esc(r.txt)}</div>`:""}`;
+function card(m){const r=result(m);let h=`<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="font-size:20px">${esc(m.n)}: ${esc(tname(m.a))} vs ${esc(tname(m.b))}</h3>${stag(m.status)}</div>${r?`<div class="res" style="font-size:16px;margin-top:4px">${esc(r.txt)}</div>`:""}${tossLine(m)?`<div class="muted" style="margin-top:4px">🪙 ${esc(tossLine(m))}</div>`:""}`;
  m.inn.forEach((i,k)=>{const x=innTot(i);h+=`<h3 style="font-size:17px;margin:16px 0 6px;color:var(--gold)">${esc(tname(i.team))} · ${x.r}/${x.w} (${ov(x.b)})</h3><div class="scroll"><table><tr><th>Batter</th><th class="n">R</th><th class="n">B</th><th class="n">4s</th><th class="n">6s</th></tr>${Object.entries(i.bat||{}).filter(([p,v])=>num(v.b)||num(v.r)||v.out).map(([p,v])=>`<tr><td>${esc(clean(p))}${v.out?' <span class="muted">out</span>':' <span class="muted">not out</span>'}</td><td class="n">${num(v.r)}</td><td class="n">${num(v.b)}</td><td class="n">${num(v.f4)}</td><td class="n">${num(v.s6)}</td></tr>`).join("")}<tr><td class="muted">Extras</td><td class="n">${num(i.ext)}</td><td colspan="3"></td></tr></table></div>
  <div class="scroll" style="margin-top:8px"><table><tr><th>Bowler</th><th class="n">O</th><th class="n">R</th><th class="n">W</th></tr>${Object.entries(i.bowl||{}).filter(([p,v])=>num(v.b)).map(([p,v])=>`<tr><td>${esc(clean(p))}</td><td class="n">${ov(num(v.b))}</td><td class="n">${num(v.r)}</td><td class="n">${num(v.w)}</td></tr>`).join("")}</table></div>`});
  if(!m.inn.length)h+=`<div class="empty">Not started yet</div>`;
@@ -279,16 +335,17 @@ function vAwards(){const P=players(),f=mdoc("F"),fr=result(f);
  <div class="card"><h3 style="font-size:18px;margin-bottom:8px">Most wickets</h3><ul class="lb">${li(bowl,x=>x.w)}</ul></div>
  <div class="card"><h3 style="font-size:18px;margin-bottom:8px">Most sixes</h3><ul class="lb">${li(six,x=>x.s6)}</ul></div></div>
  <p class="muted">Ties: best batsman by fewer balls faced, best bowler by better economy.</p>`}
-function vTeams(){return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${TEAMS.map(t=>`<div class="card" style="border-top:5px solid ${t.col}"><h3 style="font-size:22px;color:${t.col}">${esc(t.name)}</h3><ol style="margin:10px 0 0;padding-left:22px">${roster(t.id).map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+const renBtn=p=>ED()?` <button class="rm ren" data-ren="${esc(p)}" aria-label="Rename ${esc(clean(p))}">Rename</button>`:"";
+function vTeams(){return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${TEAMS.map(t=>`<div class="card" style="border-top:5px solid ${t.col}"><h3 style="font-size:22px;color:${t.col}">${esc(t.name)}</h3><ol style="margin:10px 0 0;padding-left:22px">${t.p.map(p=>`<li>${esc(disp(p))}${renBtn(p)}</li>`).join("")}${(S.extra[t.id]||[]).map((p,i)=>`<li>${esc(disp(p))}${renBtn(p)}${ED()?` <button class="rm" data-rm="${t.id}" data-i="${i}" aria-label="Remove ${esc(clean(p))}">Remove</button>`:""}</li>`).join("")}</ol>
  ${ED()?`<form data-add="${t.id}" style="display:flex;gap:6px;margin-top:10px"><input type="text" placeholder="Add player" aria-label="Add player to ${esc(t.name)}" required><button class="btn" style="background:var(--gold);color:#111;border-color:var(--gold)">Add</button></form>`:""}</div>`).join("")}</div><p class="muted" style="margin-top:14px">Umpire for all matches: Zahid bhai</p>`}
-function render(){const v={live:vLive,matches:vMatches,table:vTable,awards:vAwards,teams:vTeams}[S.view]||vLive;$("#view").innerHTML=(["live","table","awards"].includes(S.view)?waBox():"")+v();
+function render(){const v={live:vLive,matches:vMatches,table:vTable,awards:vAwards,teams:vTeams}[S.view]||vLive;$("#view").innerHTML=v();
  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-current",b.dataset.v===S.view));
  if(S.view==="matches"&&S.open)$("#detail").innerHTML=card(mdoc(S.open));
  const sb=$("#scorerBtn");sb.hidden=!S.admin;sb.setAttribute("aria-pressed",ED());sb.textContent=ED()?"Admin mode: ON":"Admin mode"}
 
 /* ---- editor ---- */
 let D=null,K=0;
-function openEd(id){const m=mdoc(id);D=JSON.parse(JSON.stringify({a:m.a,b:m.b,status:m.status,inn:m.inn,potm:m.potm||""}));D.id=id;D.final=!!m.final;K=Math.max(0,D.inn.length-1);drawEd();$("#ed").classList.add("on")}
+function openEd(id){const m=mdoc(id);D=JSON.parse(JSON.stringify({a:m.a,b:m.b,status:m.status,inn:m.inn,potm:m.potm||"",toss:m.toss||{w:"",d:"bat"}}));D.id=id;D.final=!!m.final;K=Math.max(0,D.inn.length-1);drawEd();$("#ed").classList.add("on")}
 function ensureInn(){if(!D.inn[0])D.inn[0]={team:D.a,bat:{},bowl:{},ext:0};if(K===1&&!D.inn[1])D.inn[1]={team:D.inn[0].team===D.a?D.b:D.a,bat:{},bowl:{},ext:0}}
 function drawEd(){ensureInn();const i=D.inn[K],opp=i.team===D.a?D.b:D.a,x=innTot(i);
  const opt=(v,list)=>list.map(o=>`<option value="${esc(o[0])}"${o[0]===v?" selected":""}>${esc(o[1])}</option>`).join("");
@@ -296,7 +353,9 @@ function drawEd(){ensureInn();const i=D.inn[K],opp=i.team===D.a?D.b:D.a,x=innTot
  $("#edbox").innerHTML=`<div class="edhead"><h2 style="font-size:20px">${esc(SCHED.find(s=>s.id===D.id).n)}</h2><button class="btn ghost" style="color:var(--ink);border-color:#3a3a3a" data-x>Close</button></div>
  ${D.final?`<div class="row2"><label class="f">Finalist 1<select id="fa"><option value="">—</option>${opt(D.a,tm)}</select></label><label class="f">Finalist 2<select id="fb"><option value="">—</option>${opt(D.b,tm)}</select></label></div><button class="btn ghost" style="color:var(--gold);border-color:var(--gold2)" data-top2>Fill top 2 from table</button>`:""}
  <div class="row2"><label class="f">Status<select id="st">${opt(D.status,[["upcoming","Upcoming"],["live","Live"],["done","Completed"]])}</select></label>
- <label class="f">Batting first<select id="bf"${D.inn[1]?" disabled":""}>${opt(D.inn[0].team,[[D.a,tname(D.a)],[D.b,tname(D.b)]])}</select></label></div>
+ <label class="f">Toss won by<select id="tw"${D.inn[1]?" disabled":""}><option value="">— not yet —</option>${opt(D.toss.w,[[D.a,tname(D.a)],[D.b,tname(D.b)]].filter(o=>o[0]))}</select></label>
+ <label class="f">Chose to<select id="td"${D.inn[1]?" disabled":""}>${opt(D.toss.d,[["bat","Bat first"],["bowl","Bowl first"]])}</select></label>
+ <label class="f">Batting first${D.toss.w?' <span style="font-weight:400">(set by toss)</span>':""}<select id="bf"${D.inn[1]||D.toss.w?" disabled":""}>${opt(D.inn[0].team,[[D.a,tname(D.a)],[D.b,tname(D.b)]])}</select></label></div>
  <div class="inn"><button data-k="0" aria-pressed="${K===0}">1st innings</button><button data-k="1" aria-pressed="${K===1}">2nd innings</button></div>
  <div class="tot">${esc(tname(i.team))}: ${x.r}/${x.w} (${ov(x.b)} ov)</div>
  <div class="scroll"><table class="sc"><tr><th>Batter</th><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>Out</th></tr>
@@ -306,32 +365,56 @@ function drawEd(){ensureInn();const i=D.inn[K],opp=i.team===D.a?D.b:D.a,x=innTot
  ${roster(opp).map(p=>{const v=i.bowl[p]||{};return `<tr><td>${esc(clean(p))}</td><td><input type="text" inputmode="decimal" data-bowl="${esc(p)}" data-f="b" value="${num(v.b)?ov(num(v.b)):""}" placeholder="0.0" aria-label="${esc(clean(p))} overs"></td>${["r","w"].map(f=>`<td><input type="number" inputmode="numeric" min="0" data-bowl="${esc(p)}" data-f="${f}" value="${num(v[f])||""}" aria-label="${esc(clean(p))} ${f}"></td>`).join("")}</tr>`}).join("")}</table></div>
  <p class="muted">Overs like 1.3 = 1 over 3 balls. Each bowler max 1 over. Update after every over, then press Save.</p>
  <label class="f" style="margin-top:8px">Player of the match<select id="pm"><option value="">Auto (best all-round score)</option>${opt(D.potm,[...roster(D.a),...roster(D.b)].map(p=>[p,clean(p)]))}</select></label>
- <div class="edfoot"><span class="msg" id="msg"></span><button class="btn ghost" data-x>Cancel</button><button class="btn" data-save>Save & publish</button></div>`}
+ <div class="edfoot"><span class="msg" id="msg"></span><button class="btn ghost danger" data-reset>Reset match</button><button class="btn ghost" data-x>Cancel</button><button class="btn" data-save>Save & publish</button></div>`}
 function readEd(){const i=D.inn[K];
  document.querySelectorAll("[data-bat]").forEach(el=>{const p=el.dataset.bat,f=el.dataset.f;const o=i.bat[p]||(i.bat[p]={});o[f]=f==="out"?el.checked:num(el.value)});
  document.querySelectorAll("[data-bowl]").forEach(el=>{const p=el.dataset.bowl,f=el.dataset.f;const o=i.bowl[p]||(i.bowl[p]={});o[f]=f==="b"?Math.min(QUOTA,toBalls(el.value)):num(el.value)});
  i.ext=num($("#ext").value);D.status=$("#st").value;D.potm=$("#pm").value;
+ if(!D.inn[1]&&$("#tw")){D.toss={w:$("#tw").value,d:$("#td").value}}
  if(D.final){D.a=$("#fa").value;D.b=$("#fb").value}
- const bf=$("#bf");if(bf&&!bf.disabled&&bf.value!==i.team&&K===0){D.inn[0]={team:bf.value,bat:{},bowl:{},ext:0}}}
+ const bf=$("#bf");let want=bf&&!bf.disabled?bf.value:null;
+ if(!D.inn[1]&&D.toss.w&&(D.toss.w===D.a||D.toss.w===D.b)){const o=D.toss.w===D.a?D.b:D.a;want=D.toss.d==="bowl"?o:D.toss.w}
+ if(want&&K===0&&want!==D.inn[0].team){D.inn[0]={team:want,bat:{},bowl:{},ext:0}}}
 async function save(){readEd();const msg=$("#msg");if(!S.fs||!S.admin){msg.className="msg err";msg.textContent="Not connected or not logged in as admin.";return}
  msg.className="msg";msg.textContent="Saving…";
- try{await setDoc(doc(S.fs,"m",D.id),{id:D.id,a:D.a,b:D.b,status:D.status,inn:D.inn,potm:D.potm,at:Date.now()});msg.textContent="Saved. Everyone now sees this.";drawEd();$("#msg").textContent="Saved. Everyone now sees this."}
+ try{await setDoc(doc(S.fs,"m",D.id),{id:D.id,a:D.a,b:D.b,status:D.status,inn:D.inn,potm:D.potm,toss:D.toss&&D.toss.w?D.toss:null,at:Date.now()});msg.textContent="Saved. Everyone now sees this.";drawEd();$("#msg").textContent="Saved. Everyone now sees this."}
  catch(e){msg.className="msg err";msg.textContent="Could not save. Only admins can update scores."}}
 $("#ed").addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-x]")||t===$("#ed")){$("#ed").classList.remove("on");D=null;render();return}
  if(t.closest("[data-k]")){readEd();K=+t.closest("[data-k]").dataset.k;if(K===1&&!D.inn[0])K=0;drawEd();return}
  if(t.closest("[data-top2]")){const tb=table();D.a=tb[0].id;D.b=tb[1].id;drawEd();return}
- if(t.closest("[data-save]"))save()});
-$("#ed").addEventListener("change",e=>{if(e.target.id==="bf"||e.target.id==="fa"||e.target.id==="fb"){readEd();drawEd()}else if(D){readEd();const x=innTot(D.inn[K]);const tt=document.querySelector(".tot");if(tt)tt.textContent=`${tname(D.inn[K].team)}: ${x.r}/${x.w} (${ov(x.b)} ov)`}});
+ if(t.closest("[data-save]"))save();
+ const rb=t.closest("[data-reset]");if(rb)resetMatch(rb)});
+let rsT=null;
+async function resetMatch(btn){const msg=$("#msg");
+ if(!btn.dataset.arm){btn.dataset.arm="1";btn.textContent="Tap again to erase";msg.className="msg err";msg.textContent="This deletes every score in this match.";clearTimeout(rsT);rsT=setTimeout(()=>{if(btn.isConnected){delete btn.dataset.arm;btn.textContent="Reset match";msg.textContent=""}},5000);return}
+ clearTimeout(rsT);if(!S.fs||!S.admin){msg.className="msg err";msg.textContent="Not connected or not logged in as admin.";return}
+ msg.className="msg";msg.textContent="Resetting…";
+ try{await deleteDoc(doc(S.fs,"m",D.id));$("#ed").classList.remove("on");D=null;render()}
+ catch(e){delete btn.dataset.arm;btn.textContent="Reset match";msg.className="msg err";msg.textContent="Could not reset. Only admins can change scores."}}
+$("#ed").addEventListener("change",e=>{if(["bf","fa","fb","tw","td"].includes(e.target.id)){readEd();drawEd()}else if(D){readEd();const x=innTot(D.inn[K]);const tt=document.querySelector(".tot");if(tt)tt.textContent=`${tname(D.inn[K].team)}: ${x.r}/${x.w} (${ov(x.b)} ov)`}});
 
 /* ---- events ---- */
 function go(v){S.view=v;try{history.replaceState(null,"","#"+v)}catch(e){}render()}
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)go(b.dataset.v)});
 $("#view").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){S.open=o.dataset.open;if(S.view!=="matches")go("matches");else render();setTimeout(()=>$("#detail")?.scrollIntoView({behavior:"smooth",block:"start"}),30);return}
  const ed=e.target.closest("[data-edit]");if(ed&&ED())openEd(ed.dataset.edit);
- if(e.target.closest("[data-wa]")){const t=waText(),out=$("#waOut");navigator.clipboard.writeText(t).then(()=>{out.innerHTML='<p class="msg" style="margin:8px 0 0">Copied. Paste it in the WhatsApp group.</p>'},()=>{out.innerHTML='<p class="muted" style="margin:8px 0 4px">Copy this text:</p><textarea readonly style="width:100%;min-height:220px;background:#0b0b0b;color:var(--ink);border:1px solid #3a3a3a;border-radius:10px;padding:10px;font-size:14px"></textarea>';out.querySelector("textarea").value=t;out.querySelector("textarea").select()})}});
+});
 $("#view").addEventListener("submit",async e=>{const f=e.target.closest("[data-add]");if(!f)return;e.preventDefault();const id=f.dataset.add,inp=f.querySelector("input"),n=inp.value.trim();if(!n||!S.fs)return;
  const list=[...(S.extra[id]||[]),n];try{await setDoc(doc(S.fs,"x","extra"),{...S.extra,[id]:list});inp.value=""}catch(err){inp.value="";inp.placeholder="Only admins can add"}});
+$("#view").addEventListener("click",async e=>{const b=e.target.closest("[data-rm]");if(!b||!ED()||!S.fs)return;const id=b.dataset.rm,i=+b.dataset.i;
+ if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Confirm";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Remove"}},4000);return}
+ const list=(S.extra[id]||[]).filter((_,k)=>k!==i);b.disabled=true;b.textContent="Removing…";
+ try{await setDoc(doc(S.fs,"x","extra"),{...S.extra,[id]:list})}catch(err){b.disabled=false;delete b.dataset.arm;b.textContent="Failed"}});
+$("#view").addEventListener("click",e=>{const b=e.target.closest("[data-ren]");if(!b||!ED())return;const key=b.dataset.ren,li=b.closest("li");
+ li.innerHTML=`<form class="renf" data-renf><input type="text" aria-label="New name" maxlength="40" value="${esc(clean(key))}"><button class="btn">Save</button><button type="button" class="btn ghost" data-renx>Cancel</button><span class="msg"></span></form>`;
+ const f=li.querySelector("form");f.dataset.key=key;const i=f.querySelector("input");i.focus();i.select()});
+$("#view").addEventListener("click",e=>{if(e.target.closest("[data-renx]"))render()});
+$("#view").addEventListener("submit",async e=>{const f=e.target.closest("[data-renf]");if(!f)return;e.preventDefault();if(!S.fs||!ED())return;
+ const key=f.dataset.key,v=f.querySelector("input").value.trim().replace(/\s*\(C\)$/,""),orig=key.replace(" (C)","");const n={...S.names};
+ if(!v||v===orig)delete n[key];else n[key]=v;
+ f.querySelector(".msg").textContent="Saving…";
+ try{await setDoc(doc(S.fs,"x","names"),n)}catch(err){f.querySelector(".msg").className="msg err";f.querySelector(".msg").textContent="Could not rename."}});
 $("#scorerBtn").addEventListener("click",()=>{S.scorer=!S.scorer;try{localStorage.setItem("tbl_scorer",S.scorer?"1":"0")}catch(e){}render()});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["live","matches","table","awards","teams"].includes(h)){S.view=h;render()}});
 {const h=location.hash.slice(1);if(["live","matches","table","awards","teams"].includes(h))S.view=h}
@@ -354,6 +437,7 @@ $("#lgf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#lgm
   onSnapshot(collection(S.fs,"m"),snap=>{clearTimeout(to);const m={};snap.forEach(d=>{const v=d.data();m[v.id||d.id]=v});S.m=m;sync.textContent=S.admin?"Live · Admin":"Live";sync.className="pill";if(!D)render()},
    err=>{clearTimeout(to);sync.textContent="Connection problem";sync.className="pill off"});
   onSnapshot(doc(S.fs,"x","extra"),d=>{S.extra=d.exists()?{...d.data()}:{};if(!D)render()},()=>{});
+  onSnapshot(doc(S.fs,"x","names"),d=>{S.names=d.exists()?{...d.data()}:{};if(!D)render()},()=>{});
  }catch(e){clearTimeout(to);sync.textContent="Live scores unavailable";sync.className="pill off"}})();
 }
 </script>
