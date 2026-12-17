@@ -14,7 +14,10 @@ export let OVERS=4, QUOTA=OVERS*6;
 /* The league (teams, schedule, overs) can be edited by admins in the app: Firestore doc x/league.
    Until someone saves one, these built-in defaults are used. */
 export const DEFAULT_LEAGUE=JSON.parse(JSON.stringify({teams:TEAMS,sched:SCHED,overs:4,bowlMax:1}));
-export function applyLeague(cfg){const c=cfg&&Array.isArray(cfg.teams)&&Array.isArray(cfg.sched)?cfg:DEFAULT_LEAGUE;
+const okId=v=>typeof v==="string"&&/^[\w-]{1,24}$/.test(v),okCol=v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);
+const validLeague=c=>c&&Array.isArray(c.teams)&&Array.isArray(c.sched)&&c.teams.every(t=>t&&okId(t.id)&&okCol(t.col)&&typeof t.name==="string")
+  &&c.sched.every(m=>m&&okId(m.id)&&(m.a===""||okId(m.a))&&(m.b===""||okId(m.b)));
+export function applyLeague(cfg){const c=validLeague(cfg)?cfg:DEFAULT_LEAGUE;
  TEAMS.splice(0,TEAMS.length,...JSON.parse(JSON.stringify(c.teams)).map(t=>({p:[],...t})));
  SCHED.splice(0,SCHED.length,...JSON.parse(JSON.stringify(c.sched)));
  OVERS=Math.max(1,parseInt(c.overs)||4);QUOTA=OVERS*6;BOWLER_MAX=Math.max(1,parseInt(c.bowlMax)||1)*6}

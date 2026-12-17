@@ -354,7 +354,7 @@ function card(m){const r=result(m);let h=`<div class="card" style="margin-top:16
  if(!m.inn.length)h+=`<div class="empty">Not started yet</div>`;
  const rp=reportHTML(m,LH),ph=S.photos[m.id]||[];
  if(rp||ph.length||ED())h+=`<div class="rep"><h3 style="font-size:19px;margin:20px 0 4px">Match report</h3>${rp}
-  <h4 class="ch4">Photos</h4>${ph.length?`<div class="gal">${ph.map(x=>`<figure><button class="phb" data-ph-open="${x.id}" aria-label="Open photo"><img data-ph="${x.id}" alt="Match photo" ${S.pcache[x.id]?`src="${S.pcache[x.id]}"`:""}></button>${ED()?`<button class="rm" data-ph-del="${x.id}" data-m="${m.id}">Delete</button>`:""}</figure>`).join("")}</div>`:'<p class="muted">No photos yet.</p>'}
+  <h4 class="ch4">Photos</h4>${ph.length?`<div class="gal">${ph.map(x=>`<figure><button class="phb" data-ph-open="${esc(x.id)}" aria-label="Open photo"><img data-ph="${esc(x.id)}" alt="Match photo" ${S.pcache[x.id]?`src="${esc(S.pcache[x.id])}"`:""}></button>${ED()?`<button class="rm" data-ph-del="${esc(x.id)}" data-m="${m.id}">Delete</button>`:""}</figure>`).join("")}</div>`:'<p class="muted">No photos yet.</p>'}
   ${ED()&&ph.length<12?`<label class="btn ghost small" style="display:inline-flex;align-items:center;cursor:pointer">📷 Add photos<input type="file" accept="image/*" multiple data-ph-up="${m.id}" hidden></label> <span class="msg" id="phmsg"></span>`:""}</div>`;
  const pm=mvp(m);if(m.inn.length&&pm)h+=`<div style="margin-top:12px"><span class="kicker">Player of the match:</span> <b>${esc(clean(pm))}</b>${m.potm?"":' <span class="muted">(auto)</span>'}</div>`;
  if(ED())h+=`<div style="margin-top:14px"><button class="btn" style="background:var(--gold);color:#111;border-color:var(--gold)" data-edit="${m.id}">Update this match</button></div>`;
@@ -449,8 +449,8 @@ function render(){renderStream();annUI();const v={live:vLive,matches:vMatches,ta
  if(S.view==="matches"&&S.open){$("#detail").innerHTML=card(mdoc(S.open));loadPhotos()}}
 /* ---- photos: stored small (max 1280px JPEG) in Firestore, one doc each in "p", listed in x/photos ---- */
 async function loadPhotos(){if(!S.fs)return;for(const img of document.querySelectorAll("img[data-ph]:not([src])")){const id=img.dataset.ph;
-  if(!S.pcache[id]){try{const d=await getDoc(doc(S.fs,"p",id));S.pcache[id]=d.exists()?d.data().d:""}catch(e){continue}}
-  document.querySelectorAll(`img[data-ph="${id}"]`).forEach(x=>{if(S.pcache[id])x.src=S.pcache[id]})}}
+  if(!S.pcache[id]){try{const d=await getDoc(doc(S.fs,"p",id));const v=d.exists()?d.data().d:"";S.pcache[id]=typeof v==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)?v:""}catch(e){continue}}
+  document.querySelectorAll(`img[data-ph="${CSS.escape(id)}"]`).forEach(x=>{if(S.pcache[id])x.src=S.pcache[id]})}}
 async function shrink(file){const img=await createImageBitmap(file);let w=img.width,h=img.height;const M=1280;if(Math.max(w,h)>M){const f=M/Math.max(w,h);w=Math.round(w*f);h=Math.round(h*f)}
  const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
  for(const q of [.78,.62,.48,.35]){const d=c.toDataURL("image/jpeg",q);if(d.length<850000)return d}throw new Error("too big")}
@@ -463,7 +463,7 @@ document.addEventListener("change",async e=>{const inp=e.target.closest("[data-p
 document.addEventListener("click",async e=>{const t=e.target;
  const del=t.closest("[data-ph-del]");if(del&&ED()){if(!del.dataset.arm){del.dataset.arm="1";del.textContent="Tap again";return}
   const id=del.dataset.phDel,mid=del.dataset.m;try{await deleteDoc(doc(S.fs,"p",id));await setDoc(doc(S.fs,"x","photos"),{...S.photos,[mid]:(S.photos[mid]||[]).filter(x=>x.id!==id)})}catch(err){del.textContent="Failed"}return}
- const op=t.closest("[data-ph-open]");if(op&&S.pcache[op.dataset.phOpen]){$("#pfbox").innerHTML=`<div class="edhead"><span></span><button class="btn ghost" style="color:var(--ink);border-color:#3a3a3a" data-pfx>Close</button></div><img src="${S.pcache[op.dataset.phOpen]}" alt="Match photo" style="width:100%;border-radius:12px">`;$("#pf").classList.add("on");return}
+ const op=t.closest("[data-ph-open]");if(op&&S.pcache[op.dataset.phOpen]){$("#pfbox").innerHTML=`<div class="edhead"><span></span><button class="btn ghost" style="color:var(--ink);border-color:#3a3a3a" data-pfx>Close</button></div><img src="${esc(S.pcache[op.dataset.phOpen])}" alt="Match photo" style="width:100%;border-radius:12px">`;$("#pf").classList.add("on");return}
  const p=t.closest("[data-pl]");if(p){const P=playerStats(LH),o=P[p.dataset.pl]||{p:p.dataset.pl,t:TEAMS.find(x=>roster(x.id).includes(p.dataset.pl))?.id||"",mp:0,inn:0,r:0,b:0,f4:0,s6:0,outs:0,hs:0,bb:0,rc:0,w:0,dots:0,best:null,ct:0,st:0,ro:0,potm:0,log:[],rating:0};
   $("#pfbox").innerHTML=profileHTML(o,LH);$("#pf").classList.add("on");return}
  if(t.closest("[data-pfx]")||t.id==="pf")$("#pf").classList.remove("on")});
