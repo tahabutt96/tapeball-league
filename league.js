@@ -11,6 +11,11 @@ export const SCHED=[
  {id:"M5",n:"Match 5",t:"10:45 PM",a:"thu",b:"tit"},{id:"M6",n:"Match 6",t:"11:10 PM",a:"str",b:"war"},
  {id:"F",n:"Final",t:"11:35 PM",a:"",b:"",final:true}];
 export const OVERS=4, QUOTA=OVERS*6;
+/* innings 0-1 = the match, 2-3 = super over (1 over, 2 wickets) */
+export const INN_LABEL=["1st innings","2nd innings","Super Over 1","Super Over 2"];
+export const innBalls=k=>k>=2?6:QUOTA;
+export const innOvers=k=>k>=2?1:OVERS;
+export const targetFor=(inn,k)=>k%2===1&&inn[k-1]?innTot(inn[k-1]).r+1:null;
 export const BOWLER_MAX=6; // balls one bowler may bowl (1 over)
 export const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const ov=b=>Math.floor(b/6)+"."+(b%6);
@@ -27,17 +32,21 @@ const disp=n=>S.names[n]?S.names[n]+(n.endsWith(" (C)")?" (C)":""):n;
 const clean=n=>disp(n).replace(" (C)","");
 function mdoc(id){const s=SCHED.find(x=>x.id===id);const d=S.m[id]||{};return {...s,...d,a:d.a||s.a,b:d.b||s.b,status:d.status||"upcoming",inn:d.inn||[]}}
 function result(m){if(m.status!=="done"||m.inn.length<2)return null;const t1=innTot(m.inn[0]),t2=innTot(m.inn[1]);const A=m.inn[0].team,B=m.inn[1].team;
- if(t1.r===t2.r)return {tie:true,txt:"Match tied"};
+ if(t1.r===t2.r){if(m.inn[3]){const s1=innTot(m.inn[2]),s2=innTot(m.inn[3]),X=m.inn[2].team,Y=m.inn[3].team;
+   if(s1.r!==s2.r){const W=s2.r>s1.r?Y:X;return {win:W,lose:W===X?Y:X,so:true,txt:`${tname(W)} won the Super Over`}}return {tie:true,so:true,txt:"Tied, Super Over tied too"}}
+  return {tie:true,txt:"Match tied"}}
  if(t2.r>t1.r)return {win:B,lose:A,txt:`${tname(B)} won by ${Math.max(1,roster(B).length-t2.w)} wicket${roster(B).length-t2.w===1?"":"s"}`};
  return {win:A,lose:B,txt:`${tname(A)} won by ${t1.r-t2.r} run${t1.r-t2.r===1?"":"s"}`}}
 function table(){const T={};TEAMS.forEach(t=>T[t.id]={id:t.id,p:0,w:0,l:0,t:0,pts:0,rf:0,bf:0,ra:0,ba:0});
  for(const s of SCHED.filter(x=>!x.final)){const m=mdoc(s.id),r=result(m);if(!r)continue;
-  m.inn.forEach((i,k)=>{const x=innTot(i),bat=T[i.team],bowl=T[m.inn[1-k].team];const all=x.w>=roster(i.team).length;const b=all?QUOTA:Math.max(1,x.b);
+  m.inn.slice(0,2).forEach((i,k)=>{const x=innTot(i),bat=T[i.team],bowl=T[m.inn[1-k].team];const all=x.w>=roster(i.team).length;const b=all?QUOTA:Math.max(1,x.b);
    bat.rf+=x.r;bat.bf+=b;bowl.ra+=x.r;bowl.ba+=b});
   [m.a,m.b].forEach(id=>T[id].p++);
   if(r.tie){T[m.a].t++;T[m.b].t++;T[m.a].pts++;T[m.b].pts++}else{T[r.win].w++;T[r.win].pts+=2;T[r.lose].l++}}
  return Object.values(T).map(x=>({...x,nrr:(x.bf?x.rf/x.bf*6:0)-(x.ba?x.ra/x.ba*6:0)})).sort((a,b)=>b.pts-a.pts||b.nrr-a.nrr)}
-return {team,tname,roster,disp,clean,mdoc,result,table}}
+function mvp(m){const sc={};for(const i of m.inn.slice(0,2)){for(const [p,x] of Object.entries(i.bat||{}))sc[p]=(sc[p]||0)+num(x.r)+num(x.s6)*2+num(x.f4);for(const [p,x] of Object.entries(i.bowl||{}))sc[p]=(sc[p]||0)+num(x.w)*20-Math.max(0,num(x.r)-num(x.b)*1.5)/2}
+ let best=null;for(const [p,v] of Object.entries(sc))if(!best||v>best[1])best=[p,v];return m.potm||best?.[0]||""}
+return {team,tname,roster,disp,clean,mdoc,result,table,mvp}}
 
 /* ---- ball-by-ball engine ----
    Each tap updates the same bat/bowl/ext totals the rest of the site already reads,
@@ -78,3 +87,27 @@ export function thisOver(i){const L=i?.log||[];if(!L.length)return [];const o=L[
 export function howTxt(h,clean){if(!h)return "out";const b=h.bw?clean(h.bw):"",f=h.f?clean(h.f):"";
  switch(h.k){case"bowled":return `b ${b}`;case"caught":return f?(f===b?`c & b ${b}`:`c ${f} b ${b}`):`caught b ${b}`;case"stumped":return f?`st ${f} b ${b}`:`st b ${b}`;
   case"lbw":return `lbw b ${b}`;case"hit wicket":return `hit wkt b ${b}`;case"run out":return f?`run out (${f})`:"run out";default:return "out"}}
+
+/* replay the log: score after each ball, for fall-of-wickets and over recaps */
+export function ballRuns(e){const d=e.u.d;return num(d.ext)+Object.values(d.bat).reduce((a,v)=>a+num(v.r),0)}
+export function timeline(i){let r=0,b=0,w=0;return (i?.log||[]).map(e=>{r+=ballRuns(e);if(e.l!=="wd"&&!/wd|nb/.test(e.l))b++;if(e.k==="W")w++;return {...e,r,b,w}})}
+
+/* ---- overlay colour themes: a = accent, ai = text on accent, b1/b2 = bar gradient, ink/mute = text, edge = border ---- */
+export const THEMES={
+ classic:{name:"Stadium Gold",a:"#ffc400",ai:"#111",b1:"#141414",b2:"#050505",ink:"#fff",mute:"#b5b5b5",edge:"#c8930a"},
+ red:{name:"Fire Red",a:"#ff3b3b",ai:"#fff",b1:"#24090b",b2:"#0a0203",ink:"#fff",mute:"#d6b9bb",edge:"#d22b2b"},
+ blue:{name:"Ocean Blue",a:"#38a1ff",ai:"#04121f",b1:"#0d1d3a",b2:"#050b18",ink:"#fff",mute:"#aebdd6",edge:"#2f7bff"},
+ green:{name:"Pitch Green",a:"#34d27a",ai:"#03200f",b1:"#0c2a19",b2:"#03120a",ink:"#fff",mute:"#a9cdb7",edge:"#1fa75a"},
+ white:{name:"Daylight",a:"#111111",ai:"#ffffff",b1:"#ffffff",b2:"#eceff3",ink:"#111",mute:"#5b6470",edge:"#c9ced6"},
+ night:{name:"Floodlights",a:"#b77cff",ai:"#16052e",b1:"#1d1236",b2:"#0b0616",ink:"#fff",mute:"#c2b6da",edge:"#8b4dff"},
+ sunset:{name:"Sunset",a:"#ff8a1f",ai:"#1f0d00",b1:"#2a140a",b2:"#100602",ink:"#fff",mute:"#dcc0ab",edge:"#e0700f"},
+ maroon:{name:"Club Maroon",a:"#efc983",ai:"#3a0d14",b1:"#521122",b2:"#26060d",ink:"#fff",mute:"#dfbfc5",edge:"#c9a05d"},
+ teal:{name:"Teal & Copper",a:"#e08b47",ai:"#1a0a00",b1:"#0f4140",b2:"#062322",ink:"#fff",mute:"#a9cbc9",edge:"#c8732f"}};
+const hexRgb=h=>{h=String(h||"#000").replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");const n=parseInt(h,16)||0;return [n>>16&255,n>>8&255,n&255]};
+const lum=h=>{const [r,g,b]=hexRgb(h);return (r*299+g*587+b*114)/1000};
+const mix=(h,t,f)=>"#"+hexRgb(h).map((c,i)=>Math.round(c+(hexRgb(t)[i]-c)*f).toString(16).padStart(2,"0")).join("");
+/* theme = {preset} or {preset:"custom", p1: accent colour, p2: background colour} */
+export function themeVars(th){
+ if(th&&th.preset==="custom"&&th.p1&&th.p2){const light=lum(th.p2)>150;
+  return {a:th.p1,ai:lum(th.p1)>150?"#111":"#fff",b1:th.p2,b2:mix(th.p2,light?"#ffffff":"#000000",.45),ink:light?"#111":"#fff",mute:light?"#555":mix(th.p2,"#ffffff",.65),edge:mix(th.p1,"#000000",.2)}}
+ const t=THEMES[th?.preset]||THEMES.classic;const {name,...v}=t;return v}

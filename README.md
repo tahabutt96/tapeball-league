@@ -37,11 +37,12 @@ Admin login → open a match → **Update this match** (or **Score this match** 
 - Every tap saves straight away. **Edit totals** still lets you fix numbers by hand.
 
 ## Score overlay for your live stream (OBS + VDO.Ninja)
-1. **Camera (optional, VDO.Ninja):** on the phone filming the match open https://vdo.ninja → *Add your camera to OBS* → Start.
-   Copy the view link it shows. In OBS: Sources → **+** → **Browser** → paste that link, 1920×1080.
-2. **Scoreboard:** in OBS add another **Browser** source *above* the camera:
-   - URL: `https://tahabutt96.github.io/tapeball-league/overlay.html`
-   - Width **1920**, Height **1080**. The background is transparent, so only the scoreboard shows.
-3. **Control what's on screen** from the scorer (or the Watch live tab when logged in): **Score bar · Scorecard · Points table · Hide**.
-   FOUR / SIX / OUT / FREE HIT pop-ups appear automatically.
-4. URL options: `?pos=top` (bar at the top), `?scale=0.8` (smaller), `?m=M3` (always show Match 3).
+Step-by-step guide: **[OBS-GUIDE.md](OBS-GUIDE.md)**. In short, add an OBS **Browser** source (1920×1080) with
+`https://tahabutt96.github.io/tapeball-league/overlay.html` above your VDO.Ninja camera.
+
+- **Stream graphic** (from the scorer): Score bar · Scorecard · Points table · Result · Hide
+- **10-second scenes**: team matchup, team sheets, batter / bowler stats, recent wickets, over recap, fours & sixes, points table
+- **Pop-ups**: FOUR, SIX, OUT, WIDE, NO BALL (can be switched off)
+- **Colours**: 9 preset themes or your own two colours (Watch live tab → Overlay colours)
+- **Portrait 9:16**: `overlay.html?layout=portrait` at 1080×1920
+- **Super Over**: when the 2nd innings ends level, the scorer offers *Play Super Over* (1 over, 2 wickets each)
