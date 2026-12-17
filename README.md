@@ -27,3 +27,21 @@ Open `index.html`, find `const FIREBASE_CONFIG={...}` near the top of the script
 ### Test
 - Open the link on two phones. On one, Admin login → Matches → Match 1 → Update → enter a few runs → Save.
 - The other phone should update within a second. Then reset Match 1 (zeros, status Upcoming) and Save.
+
+## Ball-by-ball scoring
+Admin login → open a match → **Update this match** (or **Score this match** on the Live tab).
+- Pick the opening batters and bowler, then tap **0 1 2 3 4 6 5** for each ball.
+- Extras: tap **Wide / No ball / Bye / Leg bye** first, then the runs. A no ball makes the next ball a **FREE HIT**.
+- **OUT**: choose how out (and the fielder / who was run out). **Undo ball** reverses the last ball exactly.
+- Strike rotates automatically on odd runs and at the end of each over; you're asked for the next bowler each over.
+- Every tap saves straight away. **Edit totals** still lets you fix numbers by hand.
+
+## Score overlay for your live stream (OBS + VDO.Ninja)
+1. **Camera (optional, VDO.Ninja):** on the phone filming the match open https://vdo.ninja → *Add your camera to OBS* → Start.
+   Copy the view link it shows. In OBS: Sources → **+** → **Browser** → paste that link, 1920×1080.
+2. **Scoreboard:** in OBS add another **Browser** source *above* the camera:
+   - URL: `https://tahabutt96.github.io/tapeball-league/overlay.html`
+   - Width **1920**, Height **1080**. The background is transparent, so only the scoreboard shows.
+3. **Control what's on screen** from the scorer (or the Watch live tab when logged in): **Score bar · Scorecard · Points table · Hide**.
+   FOUR / SIX / OUT / FREE HIT pop-ups appear automatically.
+4. URL options: `?pos=top` (bar at the top), `?scale=0.8` (smaller), `?m=M3` (always show Match 3).

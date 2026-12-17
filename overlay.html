@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tape Ball League – Stream overlay</title>
+<!-- OBS: Sources → + → Browser → URL = this page, Width 1920, Height 1080. Background is transparent.
+     Options: ?m=M3 (lock to one match)  ?pos=top (bar at the top)  ?scale=0.8 (smaller) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#ffc400;--gold2:#c8930a;--ink:#fff;--mute:#b5b5b5;--bg:#0b0b0b;--red:#ff4a3d;--tc:#ffc400;--oc:#3d7bff}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:Poppins,system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;inset:0;transform-origin:50% 100%}
+body.top #stage{transform-origin:50% 0}
+.hide{opacity:0;transform:translateY(30px);pointer-events:none}
+.fade{transition:opacity .45s,transform .45s}
+
+/* ---------- score bar ---------- */
+#bar{position:absolute;left:50%;bottom:48px;width:1680px;margin-left:-840px}
+body.top #bar{bottom:auto;top:40px}
+.tabs{display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px}
+.tab{background:var(--gold);color:#111;font-weight:900;font-style:italic;font-size:21px;letter-spacing:.5px;padding:5px 22px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);text-transform:uppercase}
+.tab.r{background:#111;color:var(--gold);border:2px solid var(--gold2);border-bottom:0}
+.strip{display:flex;align-items:stretch;height:104px;background:linear-gradient(#141414,#050505);border:3px solid var(--gold2);border-radius:16px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.team{display:flex;align-items:center;gap:14px;padding:0 26px 0 0;background:var(--tc);color:#111;clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%);min-width:300px}
+.team i{width:12px;align-self:stretch;background:rgba(0,0,0,.25)}
+.team b{font-size:38px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-1px;line-height:1;padding-left:10px}
+.score{display:flex;flex-direction:column;justify-content:center;padding:0 30px 0 8px;min-width:250px}
+.score .big{font-size:62px;font-weight:900;font-style:italic;line-height:.95;color:var(--gold);font-variant-numeric:tabular-nums}
+.score .ov{font-size:20px;font-weight:700;color:var(--mute)}
+.score .ov b{color:#fff}
+.sep{width:2px;background:#2a2a2a;margin:16px 0}
+.bats{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 26px;min-width:420px}
+.bat{display:flex;justify-content:space-between;gap:16px;font-size:24px;font-weight:700;white-space:nowrap}
+.bat .nm{max-width:270px;overflow:hidden;text-overflow:ellipsis}
+.bat.on .nm::before{content:"";display:inline-block;width:0;height:0;border:8px solid transparent;border-left:12px solid var(--gold);margin-right:6px;vertical-align:2px}
+.bat:not(.on){color:var(--mute)}
+.bat .r{font-variant-numeric:tabular-nums}.bat .r small{font-size:17px;color:var(--mute);font-weight:600;margin-left:4px}
+.bowl{display:flex;flex-direction:column;justify-content:center;padding:0 26px;min-width:270px;white-space:nowrap}
+.bowl .l{font-size:15px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.bowl .nm{font-size:24px;font-weight:700;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.bowl .fig{font-size:20px;color:var(--mute);font-weight:600}
+.over{flex:1;display:flex;align-items:center;gap:8px;padding:0 22px;justify-content:flex-end}
+.bb{min-width:44px;height:44px;padding:0 8px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;background:#262626;font-weight:800;font-size:18px;border:2px solid #333}
+.bb.w{background:var(--red);border-color:var(--red)}.bb.f{background:#2563eb;border-color:#2563eb}.bb.s{background:var(--gold);color:#111;border-color:var(--gold)}.bb.x{background:#3a2e0b;color:var(--gold);border-color:var(--gold2)}
+.fh{display:inline-block;margin-left:10px;background:var(--red);color:#fff;font-size:16px;font-style:normal;padding:2px 10px;border-radius:6px;vertical-align:middle;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.idle{display:flex;align-items:center;gap:20px;padding:0 30px;font-size:30px;font-weight:800;font-style:italic}
+.idle .vs{color:var(--gold)}
+.dot{width:22px;height:22px;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:8px}
+
+/* ---------- pop-ups ---------- */
+#pop{position:absolute;left:50%;bottom:250px;transform:translateX(-50%);text-align:center;pointer-events:none}
+body.top #pop{bottom:auto;top:240px}
+#pop .w{display:inline-block;font-size:150px;font-weight:900;font-style:italic;line-height:1;letter-spacing:-4px;padding:10px 60px;color:#111;background:var(--gold);clip-path:polygon(30px 0,100% 0,calc(100% - 30px) 100%,0 100%);text-shadow:none}
+#pop.six .w{background:var(--gold)}#pop.four .w{background:#2563eb;color:#fff}#pop.out .w{background:var(--red);color:#fff}#pop.fh .w{background:#111;color:var(--gold);font-size:110px;border:4px solid var(--gold)}
+#pop .s{margin-top:10px;font-size:34px;font-weight:800;background:#111;display:inline-block;padding:6px 26px;border-radius:10px;border:2px solid var(--gold2)}
+#pop.go{animation:pop 3.4s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes pop{0%{opacity:0;transform:translateX(-50%) scale(.3) rotate(-8deg)}12%{opacity:1;transform:translateX(-50%) scale(1.08) rotate(-3deg)}20%{transform:translateX(-50%) scale(1) rotate(-3deg)}85%{opacity:1;transform:translateX(-50%) scale(1) rotate(-3deg)}100%{opacity:0;transform:translateX(-50%) scale(.9) rotate(-3deg)}}
+
+/* ---------- panels: scorecard / points table ---------- */
+.panel{position:absolute;left:50%;top:50%;width:1300px;transform:translate(-50%,-50%);background:rgba(8,8,8,.94);border:3px solid var(--gold2);border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.panel.hide{transform:translate(-50%,-46%)}
+.ph{display:flex;justify-content:space-between;align-items:center;background:var(--gold);color:#111;padding:16px 34px}
+.ph b{font-size:40px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-1px}
+.ph span{font-size:24px;font-weight:800}
+.pb{padding:16px 34px 26px;display:grid;grid-template-columns:1.25fr 1fr;gap:34px}
+.pb.one{grid-template-columns:1fr}
+table{width:100%;border-collapse:collapse;font-size:24px}
+th{font-size:16px;color:var(--gold);text-align:left;font-weight:800;letter-spacing:1px;padding:8px 6px;border-bottom:2px solid #2a2a2a}
+td{padding:7px 6px;border-bottom:1px solid #1f1f1f;font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td small{display:block;font-size:15px;color:var(--mute);font-weight:500;margin-top:-3px}
+tr.dim td{color:#8a8a8a}
+tr.top td{background:rgba(255,196,0,.08)}
+.pf{padding:0 34px 22px;font-size:22px;color:var(--mute);font-weight:600}
+.pf b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bar" class="fade hide"></div>
+  <div id="pop"></div>
+  <div id="card" class="panel fade hide"></div>
+  <div id="table" class="panel fade hide"></div>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {FIREBASE_CONFIG,SCHED,OVERS,QUOTA,ov,num,esc,innTot,makeLeague,thisOver,howTxt} from "./league.js";
+
+const Q=new URLSearchParams(location.search);
+const S={m:{},extra:{},names:{},ov:{mode:"bar"}};
+const {team,tname,clean,mdoc,result,table}=makeLeague(S);
+const $=id=>document.getElementById(id);
+if(Q.get("pos")==="top")document.body.classList.add("top");
+const sc=parseFloat(Q.get("scale"));if(sc>0)$("stage").style.transform=`scale(${sc})`;
+
+function pickMatch(){
+  const all=SCHED.map(s=>mdoc(s.id));
+  const want=Q.get("m")||S.ov.m;
+  const w=want&&all.find(m=>m.id===want);
+  if(w&&(w.status==="live"||Q.get("m")))return w;
+  return all.find(m=>m.status==="live")||(w&&w.inn.length?w:null);
+}
+const chip=l=>{const c=l.includes("W")?"w":/wd|nb|b$/.test(l)?"x":l==="4"?"f":l==="6"?"s":"";return `<span class="bb ${c}">${l==="0"?"•":esc(l)}</span>`};
+const show=(id,on)=>$(id).classList.toggle("hide",!on);
+
+function barHTML(m){
+  if(!m){const next=SCHED.map(s=>mdoc(s.id)).find(x=>x.status==="upcoming");
+    if(!next)return "";
+    return `<div class="tabs"><span class="tab">Tape Ball League</span><span class="tab r">Up next · ${esc(next.t)}</span></div>
+    <div class="strip"><div class="idle"><span>${esc(next.n)}</span><span><i class="dot" style="background:${team(next.a)?.col||"#555"}"></i>${esc(tname(next.a))}</span><span class="vs">VS</span><span><i class="dot" style="background:${team(next.b)?.col||"#555"}"></i>${esc(tname(next.b))}</span></div></div>`}
+  const k=Math.max(0,m.inn.length-1),i=m.inn[k];
+  if(!i)return `<div class="tabs"><span class="tab">${esc(m.n)}</span><span class="tab r">${esc(tossTxt(m)||"Starting soon")}</span></div><div class="strip"><div class="idle"><span>${esc(tname(m.a))}</span><span class="vs">VS</span><span>${esc(tname(m.b))}</span></div></div>`;
+  const x=innTot(i),c=i.cur||{},opp=i.team===m.a?m.b:m.a,t=team(i.team);
+  document.documentElement.style.setProperty("--tc",t?.col||"#ffc400");
+  const tgt=k===1?innTot(m.inn[0]).r+1:null,left=QUOTA-x.b;
+  const r=result(m);
+  let right=r?r.txt:tgt?(x.r>=tgt?`${tname(i.team)} win!`:`Need ${tgt-x.r} from ${left} ball${left===1?"":"s"}`)
+    :x.b?`Run rate ${(x.r*6/x.b).toFixed(2)}`:(tossTxt(m)||"");
+  const bat=p=>{if(!p)return "";const v=i.bat?.[p]||{};return `<div class="bat${p===c.s?" on":""}"><span class="nm">${esc(clean(p))}</span><span class="r">${num(v.r)}<small>(${num(v.b)})</small></span></div>`};
+  const bw=c.bw||c.pbw,bv=bw?i.bowl?.[bw]||{}:null;
+  const fallback=!c.s&&!c.n?Object.entries(i.bat||{}).filter(([p,v])=>!v.out&&(num(v.b)||num(v.r))).slice(0,2).map(([p])=>p):[];
+  return `<div class="tabs"><span class="tab">${esc(m.n)} · ${esc(tname(m.a))} v ${esc(tname(m.b))}</span>${right?`<span class="tab r">${esc(right)}</span>`:""}</div>
+  <div class="strip">
+    <div class="team"><i></i><b>${esc(tname(i.team))}</b></div>
+    <div class="score"><div class="big">${x.r}-${x.w}${c.fh?'<span class="fh">FREE HIT</span>':""}</div><div class="ov">Overs <b>${ov(x.b)}</b> / ${OVERS}${k===1?` · Target ${tgt}`:""}</div></div>
+    <div class="sep"></div>
+    <div class="bats">${bat(c.s)}${bat(c.n)}${fallback.map(bat).join("")}</div>
+    <div class="sep"></div>
+    <div class="bowl">${bw?`<span class="l">BOWLER · ${esc(tname(opp)).toUpperCase()}</span><span class="nm">${esc(clean(bw))}</span><span class="fig">${num(bv.w)}-${num(bv.r)} (${ov(num(bv.b))})</span>`:`<span class="l">BOWLING</span><span class="nm">${esc(tname(opp))}</span>`}</div>
+    <div class="over">${thisOver(i).map(chip).join("")}</div>
+  </div>`;
+}
+const tossTxt=m=>m.toss&&m.toss.w?`${tname(m.toss.w)} won toss · ${m.toss.d==="bowl"?"bowl":"bat"}`:"";
+
+function cardHTML(m){
+  if(!m||!m.inn.length)return "";
+  const k=m.inn.length-1,i=m.inn[k],x=innTot(i),opp=i.team===m.a?m.b:m.a,c=i.cur||{},r=result(m);
+  const bats=Object.entries(i.bat||{}).filter(([p,v])=>num(v.b)||num(v.r)||v.out||p===c.s||p===c.n);
+  const bowl=Object.entries(i.bowl||{}).filter(([p,v])=>num(v.b));
+  return `<div class="ph"><b>${esc(tname(i.team))} ${x.r}/${x.w}</b><span>${ov(x.b)} / ${OVERS} overs · ${esc(m.n)}</span></div>
+  <div class="pb"><table><tr><th>BATTER</th><th class="n">R</th><th class="n">B</th><th class="n">4s</th><th class="n">6s</th></tr>
+  ${bats.map(([p,v])=>`<tr class="${v.out?"dim":""}"><td>${esc(clean(p))}${p===c.s?" *":""}<small>${v.out?esc(howTxt(v.how,clean)):"not out"}</small></td><td class="n"><b>${num(v.r)}</b></td><td class="n">${num(v.b)}</td><td class="n">${num(v.f4)}</td><td class="n">${num(v.s6)}</td></tr>`).join("")}
+  <tr><td>Extras</td><td class="n">${num(i.ext)}</td><td colspan="3"></td></tr></table>
+  <table><tr><th>BOWLER · ${esc(tname(opp)).toUpperCase()}</th><th class="n">O</th><th class="n">R</th><th class="n">W</th></tr>
+  ${bowl.map(([p,v])=>`<tr><td>${esc(clean(p))}</td><td class="n">${ov(num(v.b))}</td><td class="n">${num(v.r)}</td><td class="n"><b>${num(v.w)}</b></td></tr>`).join("")||'<tr><td colspan="4">—</td></tr>'}</table></div>
+  <div class="pf">${r?`<b>${esc(r.txt)}</b>`:k===1?`Target <b>${innTot(m.inn[0]).r+1}</b> · ${esc(tname(m.inn[0].team))} ${innTot(m.inn[0]).r}/${innTot(m.inn[0]).w}`:esc(tossTxt(m))}</div>`;
+}
+function tableHTML(){
+  const t=table();
+  return `<div class="ph"><b>Points table</b><span>Top 2 play the final</span></div><div class="pb one"><table><tr><th>#</th><th>TEAM</th><th class="n">P</th><th class="n">W</th><th class="n">L</th><th class="n">T</th><th class="n">PTS</th><th class="n">NRR</th></tr>
+  ${t.map((x,n)=>`<tr class="${n<2?"top":""}"><td>${n+1}</td><td><i class="dot" style="background:${team(x.id)?.col}"></i>${esc(tname(x.id))}</td><td class="n">${x.p}</td><td class="n">${x.w}</td><td class="n">${x.l}</td><td class="n">${x.t}</td><td class="n"><b>${x.pts}</b></td><td class="n">${(x.nrr>=0?"+":"")+x.nrr.toFixed(2)}</td></tr>`).join("")}</table></div>`;
+}
+
+/* FOUR / SIX / OUT pop-ups when a new ball arrives */
+let lastKey=null,popT=null;
+function popups(m){
+  const k=m?m.inn.length-1:-1,i=m?.inn[k],L=i?.log||[],e=L[L.length-1];
+  const key=m?`${m.id}|${k}|${L.length}`:"";
+  const prev=lastKey;lastKey=key;
+  if(prev===null||!e||key===prev)return;
+  const [pm,pk,pl]=prev.split("|");
+  if(pm!==m.id||+pk!==k||+pl>=L.length)return; // undo or switching match: no pop
+  if(Date.now()-num(e.t)>20000)return;           // stale (e.g. overlay reloaded)
+  let cls="",big="",sub="";
+  if(e.k==="6"){cls="six";big="SIX!"}
+  else if(e.k==="4"){cls="four";big="FOUR!"}
+  else if(e.k==="W"){cls="out";big="OUT!";const v=i.bat?.[e.who];sub=e.who?`${clean(e.who)} ${num(v?.r)} (${num(v?.b)}) · ${howTxt(v?.how,clean)}`:""}
+  else if(e.k==="nb"){cls="fh";big="FREE HIT"}
+  if(!big)return;
+  const p=$("pop");p.className="";void p.offsetWidth;
+  p.innerHTML=`<div class="w">${esc(big)}</div>${sub?`<div><span class="s">${esc(sub)}</span></div>`:""}`;
+  p.className=cls+" go";clearTimeout(popT);popT=setTimeout(()=>p.className="",3600);
+}
+
+function render(){
+  const mode=Q.get("mode")||S.ov.mode||"bar",m=pickMatch();
+  const b=barHTML(m);if(b)$("bar").innerHTML=b;
+  show("bar",mode==="bar"&&!!b);
+  if(mode==="card"){const c=cardHTML(m);if(c)$("card").innerHTML=c;show("card",!!c)}else show("card",false);
+  if(mode==="table"){$("table").innerHTML=tableHTML();show("table",true)}else show("table",false);
+  if(mode!=="off")popups(m);else lastKey=m?`${m.id}|${m.inn.length-1}|${(m.inn[m.inn.length-1]?.log||[]).length}`:"";
+}
+
+const app=initializeApp(FIREBASE_CONFIG),fs=getFirestore(app);
+onSnapshot(collection(fs,"m"),snap=>{const m={};snap.forEach(d=>{const v=d.data();m[v.id||d.id]=v});S.m=m;render()},e=>console.error(e));
+onSnapshot(doc(fs,"x","overlay"),d=>{S.ov=d.exists()?{mode:"bar",...d.data()}:{mode:"bar"};render()},()=>{});
+onSnapshot(doc(fs,"x","names"),d=>{S.names=d.exists()?{...d.data()}:{};render()},()=>{});
+onSnapshot(doc(fs,"x","extra"),d=>{S.extra=d.exists()?{...d.data()}:{};render()},()=>{});
+render();
+</script>
+</body>
+</html>
