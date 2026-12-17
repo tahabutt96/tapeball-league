@@ -17,9 +17,9 @@
    COLOUR+TYPE: black ground, tournament gold, team colours as accents; Poppins
    LAYOUT: sticky tab bar, one column on phones, two on wide screens */
 :root{color-scheme:dark;--bg:#0d0d0d;--panel:#171717;--line:#2a2a2a;--ink:#f5f5f5;--mute:#a3a3a3;--gold:#ffc400;--gold2:#c8930a;--red:#ff5a4f;--ok:#2fd27a;
- --goldt:#ffc400;--inset:#0b0b0b;--edge:#3a3a3a;--chip:#262626;--box:#141414;--nav:#111;--navm:rgba(15,15,15,.94);--track:#222;--err:#ff9b93;--errline:#5a2a27;--tabm:#8a8a8a;--focus:#fff;--livebg:#1d1210;--donebg:#1e3a2a;--shadow:rgba(0,0,0,.45)}
+ --goldt:#ffc400;--inset:#0b0b0b;--edge:#3a3a3a;--chip:#262626;--box:#141414;--nav:#111;--navm:rgba(15,15,15,.94);--track:#222;--err:#ff9b93;--errline:#5a2a27;--tabm:#8a8a8a;--focus:#fff;--livebg:#1d1210;--donebg:#1e3a2a;--qbg:#1c1a10;--shadow:rgba(0,0,0,.45)}
 :root[data-mode=light]{color-scheme:light;--bg:#f2f2ef;--panel:#fff;--line:#e2e2de;--ink:#151515;--mute:#5a5a5a;--red:#e0352a;--ok:#127a3c;
- --goldt:#7d5a00;--inset:#f7f7f4;--edge:#c9c9c4;--chip:#ebebe7;--box:#fff;--nav:#fff;--navm:rgba(255,255,255,.95);--track:#e4e4e0;--err:#b3261b;--errline:#f0b2ab;--tabm:#666;--focus:#151515;--livebg:#fff0ee;--donebg:#d9f2e3;--shadow:rgba(0,0,0,.12)}
+ --goldt:#7d5a00;--inset:#f7f7f4;--edge:#c9c9c4;--chip:#ebebe7;--box:#fff;--nav:#fff;--navm:rgba(255,255,255,.95);--track:#e4e4e0;--err:#b3261b;--errline:#f0b2ab;--tabm:#666;--focus:#151515;--livebg:#fff0ee;--donebg:#d9f2e3;--qbg:#fff6d6;--shadow:rgba(0,0,0,.12)}
 /* panels that stay dark in both modes (header, score board, banner, charts) */
 header,.board,.bn,.ytf{--ink:#f5f5f5;--mute:#a3a3a3;--line:#2a2a2a;--goldt:#ffc400;--err:#ff9b93;--edge:#3a3a3a;--focus:#fff;--chip:#262626;--inset:#0b0b0b;--track:#222;--panel:#171717;color:var(--ink)}
 .themebtn{min-height:44px;min-width:44px;padding:0 10px;border-radius:12px;border:2px solid var(--gold2);background:transparent;font-size:18px;cursor:pointer;line-height:1}
@@ -259,7 +259,8 @@ button:disabled{opacity:.35;cursor:default}
 .rrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .rrow button{font-size:26px;font-weight:900;min-height:64px}
 .rrow button.f{background:#1e3a8a;border-color:#2563eb;color:#fff}
-.tname{color:var(--tc)}:root[data-mode=light] .tname{color:var(--ink);border-left:6px solid var(--tc);padding-left:8px}.rrow button.s{background:var(--gold);color:#111;border-color:var(--gold)}
+.tname{color:var(--tc)}
+tr.q{background:var(--qbg)}:root[data-mode=light] .tname{color:var(--ink);border-left:6px solid var(--tc);padding-left:8px}.rrow button.s{background:var(--gold);color:#111;border-color:var(--gold)}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .tools button{font-size:13px}
 .btn.gold{background:var(--gold);color:#111;border-color:var(--gold)}
@@ -369,7 +370,7 @@ function card(m){const r=result(m);let h=`<div class="card" style="margin-top:16
  if(ED())h+=`<div style="margin-top:14px"><button class="btn" style="background:var(--gold);color:#111;border-color:var(--gold)" data-edit="${m.id}">Update this match</button></div>`;
  return h+`</div>`}
 function vTable(){const t=table();return `<h2 style="font-size:22px;margin-bottom:12px">Points table</h2><div class="card scroll"><table><tr><th>#</th><th>Team</th><th class="n">P</th><th class="n">W</th><th class="n">L</th><th class="n">T</th><th class="n">Pts</th><th class="n">NRR</th></tr>
- ${t.map((x,i)=>`<tr${i<2?' style="background:#1c1a10"':""}><td>${i+1}</td><td><span class="vs" style="font-size:15px">${dot(x.id)}${esc(tname(x.id))}</span></td><td class="n">${x.p}</td><td class="n">${x.w}</td><td class="n">${x.l}</td><td class="n">${x.t}</td><td class="n"><b>${x.pts}</b></td><td class="n">${(x.nrr>=0?"+":"")+x.nrr.toFixed(2)}</td></tr>`).join("")}</table></div><p class="muted">Highlighted: current top 2, who play the final. A team bowled out counts as having faced all ${OVERS} overs.</p>`}
+ ${t.map((x,i)=>`<tr${i<2?' class="q"':""}><td>${i+1}</td><td><span class="vs" style="font-size:15px">${dot(x.id)}${esc(tname(x.id))}</span></td><td class="n">${x.p}</td><td class="n">${x.w}</td><td class="n">${x.l}</td><td class="n">${x.t}</td><td class="n"><b>${x.pts}</b></td><td class="n">${(x.nrr>=0?"+":"")+x.nrr.toFixed(2)}</td></tr>`).join("")}</table></div><p class="muted">Highlighted: current top 2, who play the final. A team bowled out counts as having faced all ${OVERS} overs.</p>`}
 function vAwards(){const P=players(),fid=(SCHED.find(s=>s.final)||{}).id,f=fid?mdoc(fid):{inn:[]},fr=fid?result(f):null;
  const bat=[...P].filter(x=>x.r||x.b).sort((a,b)=>b.r-a.r||a.b-b.b),bowl=[...P].filter(x=>x.bb).sort((a,b)=>b.w-a.w||a.rc/a.bb-b.rc/b.bb),six=[...P].filter(x=>x.s6).sort((a,b)=>b.s6-a.s6);
  const pom=f.inn.length?mvp(f):"";

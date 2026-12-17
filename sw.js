@@ -1,7 +1,7 @@
 // Offline support: keeps a copy of the app so the scorer can open it with no signal.
 // Same-site files: network first (so updates arrive), saved copy when offline.
 // Firebase SDK and fonts: saved copy first (they never change for a given version).
-const CACHE="tbl-v2";
+const CACHE="tbl-v3";
 const SHELL=["./","index.html","league.js","report.js","sound.js","overlay.html","assets/favicon.svg","assets/bitdev-logo-light.svg","assets/bitdev-logo-dark.svg","assets/sandline-logo-light.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
