@@ -131,7 +131,8 @@ body.portrait #pop .w{font-size:120px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {FIREBASE_CONFIG,SCHED,ov,num,esc,innTot,makeLeague,thisOver,howTxt,INN_LABEL,innBalls,innOvers,targetFor,timeline,themeVars} from "./league.js";
+import {FIREBASE_CONFIG,SCHED,ov,num,esc,innTot,makeLeague,thisOver,howTxt,INN_LABEL,innBalls,innOvers,targetFor,timeline,themeVars,applyLeague} from "./league.js";
+import {sfx,audioOn,makeAnnouncer} from "./sound.js";
 
 const Q=new URLSearchParams(location.search);
 const S={m:{},extra:{},names:{},ov:{mode:"bar"}};
@@ -141,6 +142,11 @@ if(Q.get("pos")==="top")document.body.classList.add("top");
 if(Q.get("layout")==="portrait")document.body.classList.add("portrait");
 const sc=parseFloat(Q.get("scale"));if(sc>0)$("stage").style.transform=`scale(${sc})`;
 const SCENE_MS=10000;
+/* sound on the stream: ?sound=1 (effects), ?voice=1 (announcer voice). OBS: tick "Control audio via OBS". */
+const SND=Q.get("sound")==="1",VOICE=Q.get("voice")==="1";
+const announce=makeAnnouncer(()=>({fx:SND,voice:VOICE}));
+if(SND||VOICE){audioOn();addEventListener("click",audioOn)}
+let sfxSeen=null;
 
 function applyTheme(){
   const v=themeVars(Q.get("theme")?{preset:Q.get("theme")}:S.ov.theme);
@@ -301,12 +307,15 @@ function render(){
   panel("card",mode==="card",mode==="card"?cardHTML(m):"");
   panel("table",mode==="table",mode==="table"?tableHTML():"");
   panel("end",mode==="end",mode==="end"?endHTML(m):"");
+  if(SND||VOICE)announce(m,{clean,tname,result});
+  const fx=S.ov.sfx;if(fx&&sfxSeen!==null&&fx.t!==sfxSeen){sfxSeen=fx.t;if(SND&&Math.abs(Date.now()-fx.t)<10000)sfx(fx.k)}
   if(mode!=="off")popups(m);else lastKey=m?`${m.id}|${m.inn.length-1}|${(m.inn[m.inn.length-1]?.log||[]).length}`:"";
 }
 
 const app=initializeApp(FIREBASE_CONFIG),fs=getFirestore(app);
 onSnapshot(collection(fs,"m"),snap=>{const m={};snap.forEach(d=>{const v=d.data();m[v.id||d.id]=v});S.m=m;render()},e=>console.error(e));
-onSnapshot(doc(fs,"x","overlay"),d=>{S.ov=d.exists()?{mode:"bar",...d.data()}:{mode:"bar"};render()},()=>{});
+onSnapshot(doc(fs,"x","overlay"),d=>{S.ov=d.exists()?{mode:"bar",...d.data()}:{mode:"bar"};if(sfxSeen===null)sfxSeen=S.ov.sfx?.t||0;render()},()=>{});
+onSnapshot(doc(fs,"x","league"),d=>{applyLeague(d.exists()?d.data():null);render()},()=>{});
 onSnapshot(doc(fs,"x","names"),d=>{S.names=d.exists()?{...d.data()}:{};render()},()=>{});
 onSnapshot(doc(fs,"x","extra"),d=>{S.extra=d.exists()?{...d.data()}:{};render()},()=>{});
 render();

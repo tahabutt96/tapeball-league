@@ -196,7 +196,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 }
 
 </style>
-<section class="wrap" id="yt" hidden><div id="ytv"></div><div id="yta"></div></section>
+<section class="wrap" id="yt" hidden><div id="ytv"></div><div id="yta"></div><div id="ann"></div></section>
 <main class="wrap" id="view" aria-live="polite"></main>
 <footer class="foot"><div class="wrap">Developed by <b>Muhammad Taha Butt</b> · © 2026</div></footer>
 
@@ -257,10 +257,30 @@ button:disabled{opacity:.35;cursor:default}
 .btn.small{min-height:36px;padding:4px 12px;font-size:13px;margin-top:8px;color:var(--ink);border-color:#3a3a3a}
 .sw{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:6px;vertical-align:-3px;border:1px solid #555}
 .ovctl input[type=color]{width:44px;height:40px;border:1px solid #3a3a3a;border-radius:8px;background:#0b0b0b;padding:2px}
+.admrow[hidden]{display:none}.admrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:10px 0}.admrow .f{flex:1 1 140px}.admrow input[type=color]{min-height:44px;width:64px;padding:2px;background:#0b0b0b;border:1px solid #3a3a3a;border-radius:10px}
+.admline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left;text-decoration:underline dotted #666;text-underline-offset:3px}
+.pl:hover{color:var(--gold)}
+.prating{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}.prating b{font-size:48px;font-weight:900;font-style:italic;color:var(--gold);line-height:1}.prating span{color:var(--mute);font-weight:700}
+.ph3{font-size:15px;color:var(--gold);margin:16px 0 8px}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pt{background:#0b0b0b;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}.pt b{display:block;font-size:22px;font-weight:900}.pt span{font-size:12px;color:var(--mute);font-weight:600}
+.lb.rt li{padding:7px 0}
+.chart{width:100%;height:auto;display:block;background:#171717;border-radius:12px}
+.ch4{font-size:14px;color:var(--mute);margin:16px 0 6px;font-weight:700}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;font-weight:600;margin-top:6px}.lgd span{display:inline-flex;align-items:center;gap:6px}
+.srcs{background:#0b0b0b;border:1px solid var(--line);border-radius:12px;padding:12px}
+.src{display:grid;grid-template-columns:64px 1fr 74px;gap:8px;align-items:center;font-size:13px;margin-top:6px}
+.src i{height:10px;background:#222;border-radius:5px;overflow:hidden;display:block}.src i b{display:block;height:100%;border-radius:0 4px 4px 0}
+.src em{font-style:normal;font-weight:700;text-align:right}.src em small{color:var(--mute);font-weight:500}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.gal figure{margin:0;display:grid;gap:4px}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#222;display:block}
+.phb{padding:0;border:0;background:none;cursor:zoom-in}
 .ovctl{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 code{background:#0b0b0b;padding:2px 6px;border-radius:6px;font-size:12px;word-break:break-all}
 @media(max-width:560px){.tools{grid-template-columns:repeat(2,1fr)}.xrow button{font-size:13px;padding:6px 4px}}
 </style>
+<div class="ed" id="pf" role="dialog" aria-modal="true" aria-label="Player profile"><div class="edbox" id="pfbox"></div></div>
 <div class="ed" id="ed" role="dialog" aria-modal="true" aria-label="Edit match"><div class="edbox" id="edbox"></div></div>
 <div class="ed" id="lg" role="dialog" aria-modal="true" aria-label="Admin login"><form class="edbox" id="lgf" style="max-width:420px">
 <div class="edhead"><h2 style="font-size:20px">Admin login</h2><button type="button" class="btn ghost" style="color:var(--ink);border-color:#3a3a3a" id="lgx">Close</button></div>
@@ -270,19 +290,23 @@ code{background:#0b0b0b;padding:2px 6px;border-radius:6px;font-size:12px;word-br
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {FIREBASE_CONFIG,TEAMS,SCHED,OVERS,QUOTA,BOWLER_MAX,ov,toBalls,num,esc,innTot,makeLeague,WKINDS,addBall,undoBall,thisOver,howTxt,INN_LABEL,innBalls,innOvers,targetFor,THEMES} from "./league.js";
+import {FIREBASE_CONFIG,TEAMS,SCHED,OVERS,QUOTA,BOWLER_MAX,ov,toBalls,num,esc,innTot,makeLeague,WKINDS,addBall,undoBall,thisOver,howTxt,INN_LABEL,innBalls,innOvers,targetFor,THEMES,applyLeague,leagueNow} from "./league.js";
+import {playerStats,profileHTML,reportHTML,RATING_HOW} from "./report.js";
+import {sfx,speak,audioOn,SOUNDS,scoreText,makeAnnouncer} from "./sound.js";
 {
-const S={m:{},extra:{},names:{},stream:"",email:"",canWrite:null,streamMsg:"",db:null,scorer:false,admin:false,view:"live"};
+const S={m:{},extra:{},names:{},photos:{},pcache:{},stream:"",email:"",canWrite:null,streamMsg:"",db:null,scorer:false,admin:false,view:"live"};
 try{S.scorer=localStorage.getItem("tbl_scorer")==="1"}catch(e){}
+S.ann={voice:false,fx:false,stream:true};try{Object.assign(S.ann,JSON.parse(localStorage.getItem("tbl_ann")||"{}"))}catch(e){}
 const $=s=>document.querySelector(s);
 const ED=()=>S.admin;
-const {team,tname,roster,disp,clean,mdoc,result,table,mvp}=makeLeague(S);
+const LH=makeLeague(S);const {team,tname,roster,disp,clean,mdoc,result,table,mvp}=LH;
 function players(){const P={};for(const s of SCHED){const m=mdoc(s.id);for(const i of m.inn.slice(0,2)){const opp=i.team===m.a?m.b:m.a;
  for(const [p,x] of Object.entries(i.bat||{})){const o=P[p]||(P[p]={p,t:i.team,r:0,b:0,s6:0,f4:0,w:0,rc:0,bb:0});o.r+=num(x.r);o.b+=num(x.b);o.s6+=num(x.s6);o.f4+=num(x.f4)}
  for(const [p,x] of Object.entries(i.bowl||{})){const o=P[p]||(P[p]={p,t:opp,r:0,b:0,s6:0,f4:0,w:0,rc:0,bb:0});o.w+=num(x.w);o.rc+=num(x.r);o.bb+=num(x.b)}}}
  return Object.values(P)}
+const pl=p=>`<button class="pl" data-pl="${esc(p)}">${esc(clean(p))}</button>`;
 const dot=id=>`<span class="dot" style="background:${team(id)?.col||"#555"}"></span>`;
 const stag=st=>st==="live"?'<span class="tag live">LIVE</span>':st==="done"?'<span class="tag done">Completed</span>':'<span class="tag">Upcoming</span>';
 const tossLine=m=>m.toss&&m.toss.w&&(m.toss.w===m.a||m.toss.w===m.b)?`${tname(m.toss.w)} won the toss and chose to ${m.toss.d==="bowl"?"bowl":"bat"}`:"";
@@ -301,7 +325,7 @@ function banner(){return `<section class="bn" aria-label="Bit Dev Global versus 
  <div class="bn-vs">${VS}</div>
  <div class="bn-away"><div class="bn-id"><span class="bn-tag alt">AWAY</span><img src="assets/sandline-logo-light.png" alt="Sandline" width="210" height="40"></div><b class="bn-name alt">SANDLINE<br>GLOBAL</b></div>
  <div class="bn-bar"><span class="bn-when">${CLOCK}FRIDAY 11 DEC · 9 PM – 12 AM</span><span class="bn-cta">COME SUPPORT YOUR TEAM!</span></div>
- </section><p class="bn-meta">4 overs a side · 4 teams · Umpire: Zahid bhai</p>`}
+ </section><p class="bn-meta">${OVERS} over${OVERS===1?"":"s"} a side · ${TEAMS.length} teams · Umpire: Zahid bhai</p>`}
 function vLive(){const live=SCHED.map(s=>mdoc(s.id)).filter(m=>m.status==="live");
  const next=SCHED.map(s=>mdoc(s.id)).find(m=>m.status==="upcoming");
  let h=(ytId(S.stream)?`<button class="golive" data-go="watch"><i></i>Live video is on now · <u>Watch live</u></button>`:"")+banner();
@@ -323,22 +347,26 @@ function vLive(){const live=SCHED.map(s=>mdoc(s.id)).filter(m=>m.status==="live"
 function mRow(m){const r=result(m);return `<button class="mrow" data-open="${m.id}" style="margin-bottom:10px"><div class="mtime">${esc(m.t)}<div class="muted" style="font-weight:600">${esc(m.n)}</div></div>
  <div><div class="vs" style="font-size:17px"><span class="tm">${dot(m.a)}${esc(tname(m.a))}</span> <span class="muted">vs</span> <span class="tm">${dot(m.b)}${esc(tname(m.b))}</span></div>
  ${m.inn.length?`<div class="muted">${esc(scoreLine(m,0))}${m.inn[1]?" · "+esc(scoreLine(m,1)):""}</div>`:""}${r?`<div class="res">${esc(r.txt)}</div>`:""}</div>${stag(m.status)}</button>`}
-function vMatches(){return `<h2 style="font-size:22px;margin-bottom:12px">Schedule · 4 overs a side</h2>${SCHED.map(s=>mRow(mdoc(s.id))).join("")}<p class="muted">Final: top 2 teams on the points table. Win 2 points, tie 1. Equal points are split by net run rate.</p><div id="detail"></div>`}
+function vMatches(){return `<h2 style="font-size:22px;margin-bottom:12px">Schedule · ${OVERS} over${OVERS===1?"":"s"} a side</h2>${SCHED.map(s=>mRow(mdoc(s.id))).join("")||'<div class="card empty">No matches yet</div>'}<p class="muted">Final: top 2 teams on the points table. Win 2 points, tie 1. Equal points are split by net run rate.</p><div id="detail"></div>${schedAdmin()}`}
 function card(m){const r=result(m);let h=`<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="font-size:20px">${esc(m.n)}: ${esc(tname(m.a))} vs ${esc(tname(m.b))}</h3>${stag(m.status)}</div>${r?`<div class="res" style="font-size:16px;margin-top:4px">${esc(r.txt)}</div>`:""}${tossLine(m)?`<div class="muted" style="margin-top:4px">🪙 ${esc(tossLine(m))}</div>`:""}`;
- m.inn.forEach((i,k)=>{const x=innTot(i);h+=`<h3 style="font-size:17px;margin:16px 0 6px;color:var(--gold)">${k>=2?"Super Over · ":""}${esc(tname(i.team))} · ${x.r}/${x.w} (${ov(x.b)})</h3><div class="scroll"><table><tr><th>Batter</th><th class="n">R</th><th class="n">B</th><th class="n">4s</th><th class="n">6s</th></tr>${Object.entries(i.bat||{}).filter(([p,v])=>num(v.b)||num(v.r)||v.out).map(([p,v])=>`<tr><td>${esc(clean(p))}${v.out?` <span class="muted">${esc(howTxt(v.how,clean))}</span>`:' <span class="muted">not out</span>'}</td><td class="n">${num(v.r)}</td><td class="n">${num(v.b)}</td><td class="n">${num(v.f4)}</td><td class="n">${num(v.s6)}</td></tr>`).join("")}<tr><td class="muted">Extras</td><td class="n">${num(i.ext)}</td><td colspan="3"></td></tr></table></div>
- <div class="scroll" style="margin-top:8px"><table><tr><th>Bowler</th><th class="n">O</th><th class="n">R</th><th class="n">W</th></tr>${Object.entries(i.bowl||{}).filter(([p,v])=>num(v.b)).map(([p,v])=>`<tr><td>${esc(clean(p))}</td><td class="n">${ov(num(v.b))}</td><td class="n">${num(v.r)}</td><td class="n">${num(v.w)}</td></tr>`).join("")}</table></div>`});
+ m.inn.forEach((i,k)=>{const x=innTot(i);h+=`<h3 style="font-size:17px;margin:16px 0 6px;color:var(--gold)">${k>=2?"Super Over · ":""}${esc(tname(i.team))} · ${x.r}/${x.w} (${ov(x.b)})</h3><div class="scroll"><table><tr><th>Batter</th><th class="n">R</th><th class="n">B</th><th class="n">4s</th><th class="n">6s</th></tr>${Object.entries(i.bat||{}).filter(([p,v])=>num(v.b)||num(v.r)||v.out).map(([p,v])=>`<tr><td>${pl(p)}${v.out?` <span class="muted">${esc(howTxt(v.how,clean))}</span>`:' <span class="muted">not out</span>'}</td><td class="n">${num(v.r)}</td><td class="n">${num(v.b)}</td><td class="n">${num(v.f4)}</td><td class="n">${num(v.s6)}</td></tr>`).join("")}<tr><td class="muted">Extras</td><td class="n">${num(i.ext)}</td><td colspan="3"></td></tr></table></div>
+ <div class="scroll" style="margin-top:8px"><table><tr><th>Bowler</th><th class="n">O</th><th class="n">R</th><th class="n">W</th></tr>${Object.entries(i.bowl||{}).filter(([p,v])=>num(v.b)).map(([p,v])=>`<tr><td>${pl(p)}</td><td class="n">${ov(num(v.b))}</td><td class="n">${num(v.r)}</td><td class="n">${num(v.w)}</td></tr>`).join("")}</table></div>`});
  if(!m.inn.length)h+=`<div class="empty">Not started yet</div>`;
+ const rp=reportHTML(m,LH),ph=S.photos[m.id]||[];
+ if(rp||ph.length||ED())h+=`<div class="rep"><h3 style="font-size:19px;margin:20px 0 4px">Match report</h3>${rp}
+  <h4 class="ch4">Photos</h4>${ph.length?`<div class="gal">${ph.map(x=>`<figure><button class="phb" data-ph-open="${x.id}" aria-label="Open photo"><img data-ph="${x.id}" alt="Match photo" ${S.pcache[x.id]?`src="${S.pcache[x.id]}"`:""}></button>${ED()?`<button class="rm" data-ph-del="${x.id}" data-m="${m.id}">Delete</button>`:""}</figure>`).join("")}</div>`:'<p class="muted">No photos yet.</p>'}
+  ${ED()&&ph.length<12?`<label class="btn ghost small" style="display:inline-flex;align-items:center;cursor:pointer">📷 Add photos<input type="file" accept="image/*" multiple data-ph-up="${m.id}" hidden></label> <span class="msg" id="phmsg"></span>`:""}</div>`;
  const pm=mvp(m);if(m.inn.length&&pm)h+=`<div style="margin-top:12px"><span class="kicker">Player of the match:</span> <b>${esc(clean(pm))}</b>${m.potm?"":' <span class="muted">(auto)</span>'}</div>`;
  if(ED())h+=`<div style="margin-top:14px"><button class="btn" style="background:var(--gold);color:#111;border-color:var(--gold)" data-edit="${m.id}">Update this match</button></div>`;
  return h+`</div>`}
 function vTable(){const t=table();return `<h2 style="font-size:22px;margin-bottom:12px">Points table</h2><div class="card scroll"><table><tr><th>#</th><th>Team</th><th class="n">P</th><th class="n">W</th><th class="n">L</th><th class="n">T</th><th class="n">Pts</th><th class="n">NRR</th></tr>
  ${t.map((x,i)=>`<tr${i<2?' style="background:#1c1a10"':""}><td>${i+1}</td><td><span class="vs" style="font-size:15px">${dot(x.id)}${esc(tname(x.id))}</span></td><td class="n">${x.p}</td><td class="n">${x.w}</td><td class="n">${x.l}</td><td class="n">${x.t}</td><td class="n"><b>${x.pts}</b></td><td class="n">${(x.nrr>=0?"+":"")+x.nrr.toFixed(2)}</td></tr>`).join("")}</table></div><p class="muted">Highlighted: current top 2, who play the final. A team bowled out counts as having faced all ${OVERS} overs.</p>`}
-function vAwards(){const P=players(),f=mdoc("F"),fr=result(f);
+function vAwards(){const P=players(),fid=(SCHED.find(s=>s.final)||{}).id,f=fid?mdoc(fid):{inn:[]},fr=fid?result(f):null;
  const bat=[...P].filter(x=>x.r||x.b).sort((a,b)=>b.r-a.r||a.b-b.b),bowl=[...P].filter(x=>x.bb).sort((a,b)=>b.w-a.w||a.rc/a.bb-b.rc/b.bb),six=[...P].filter(x=>x.s6).sort((a,b)=>b.s6-a.s6);
  const pom=f.inn.length?mvp(f):"";
  const A=(ic,title,win,sub)=>`<div class="card award"><div class="ic">${ic}</div><div><div class="kicker">${title}</div><b>${esc(win||"To be decided")}</b><div class="muted">${esc(sub||"")}</div></div></div>`;
  const tro='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg>';
- const li=(arr,f)=>arr.slice(0,5).map((x,i)=>`<li><span>${i+1}. ${esc(clean(x.p))} <span class="muted">${esc(tname(x.t))}</span></span><b>${f(x)}</b></li>`).join("")||'<li class="muted">No data yet</li>';
+ const li=(arr,f)=>arr.slice(0,5).map((x,i)=>`<li><span>${i+1}. ${pl(x.p)} <span class="muted">${esc(tname(x.t))}</span></span><b>${f(x)}</b></li>`).join("")||'<li class="muted">No data yet</li>';
  return `<h2 style="font-size:22px;margin-bottom:12px">Trophies</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
  ${A(tro,"Champions",fr&&!fr.tie?tname(fr.win):"",fr?fr.txt:"Winner of the final")}
  ${A(tro,"Player of the Match (Final)",pom?clean(pom):"",pom?(f.potm?"Chosen by scorer":"Auto: runs, sixes and wickets"):"")}
@@ -348,9 +376,52 @@ function vAwards(){const P=players(),f=mdoc("F"),fr=result(f);
  <div class="card"><h3 style="font-size:18px;margin-bottom:8px">Most runs</h3><ul class="lb">${li(bat,x=>x.r)}</ul></div>
  <div class="card"><h3 style="font-size:18px;margin-bottom:8px">Most wickets</h3><ul class="lb">${li(bowl,x=>x.w)}</ul></div>
  <div class="card"><h3 style="font-size:18px;margin-bottom:8px">Most sixes</h3><ul class="lb">${li(six,x=>x.s6)}</ul></div></div>
+ ${(()=>{const R=Object.values(playerStats(LH)).filter(x=>x.rating>0).sort((a,b)=>b.rating-a.rating);return `<div class="card" style="margin-top:18px"><h3 style="font-size:18px;margin-bottom:8px">Player ratings</h3><ol class="lb rt">${R.slice(0,10).map((x,i)=>`<li><span>${i+1}. ${pl(x.p)} <span class="muted">${esc(tname(x.t))}</span></span><b>${x.rating}</b></li>`).join("")||'<li class="muted">No data yet</li>'}</ol><p class="muted" style="font-size:12px;margin-top:8px">${RATING_HOW} Tap any player for their profile.</p></div>`})()}
  <p class="muted">Ties: best batsman by fewer balls faced, best bowler by better economy.</p>`}
+/* ---- league admin: teams, schedule, overs (Firestore doc x/league) ---- */
+const tOpt=v=>TEAMS.map(t=>`<option value="${t.id}"${t.id===v?" selected":""}>${esc(t.name)}</option>`).join("");
+function leagueAdmin(){if(!ED())return "";return `<div class="card adm" style="margin-bottom:16px"><h3 style="font-size:18px">Manage league <span class="muted" style="font-size:13px;font-weight:600">(admin)</span></h3>
+ <form data-lg-set class="admrow"><label class="f">Overs per side<input type="number" name="overs" min="1" max="50" value="${OVERS}"></label><label class="f">Max overs per bowler<input type="number" name="bowlMax" min="1" max="20" value="${BOWLER_MAX/6}"></label><button class="btn gold">Save settings</button></form>
+ <form data-team-add class="admrow"><label class="f">New team name<input type="text" name="name" maxlength="24" required placeholder="e.g. Falcons"></label><label class="f">Colour<input type="color" name="col" value="#a855f7"></label><button class="btn gold">Add team</button></form>
+ <span class="msg" id="lgmsg"></span></div>`}
+function teamAdmin(t){if(!ED())return "";return `<div class="chips" style="margin-top:6px"><button class="rm ren" data-team-edit="${t.id}">Edit team</button><button class="rm" data-team-del="${t.id}">Remove team</button></div>
+ <form data-team-save="${t.id}" class="admrow" hidden><label class="f">Name<input type="text" name="name" maxlength="24" value="${esc(t.name)}" required></label><label class="f">Colour<input type="color" name="col" value="${esc(t.col)}"></label><button class="btn gold">Save</button></form>`}
+function schedAdmin(){if(!ED())return "";const tm=TEAMS.length;return `<div class="card adm" style="margin-top:18px"><h3 style="font-size:18px">Manage schedule <span class="muted" style="font-size:13px;font-weight:600">(admin)</span></h3>
+ ${SCHED.map(s=>`<div class="admline"><span><b>${esc(s.n)}</b> · ${esc(s.t||"")} · ${s.final?"Final":`${esc(tname(s.a))} v ${esc(tname(s.b))}`}</span><span class="chips" style="margin:0"><button class="rm ren" data-match-edit="${s.id}">Edit</button><button class="rm" data-match-del="${s.id}">Delete</button></span></div>
+ <form data-match-save="${s.id}" class="admrow" hidden>${matchFields(s)}<button class="btn gold">Save</button></form>`).join("")}
+ <h4 style="margin:14px 0 4px">Add a match</h4>${tm<2?'<p class="muted">Add at least 2 teams first (Teams tab).</p>':`<form data-match-add class="admrow">${matchFields({n:"Match "+(SCHED.filter(s=>!s.final).length+1),t:"",a:TEAMS[0].id,b:TEAMS[1].id})}<button class="btn gold">Add match</button></form>`}
+ <span class="msg" id="lgmsg"></span></div>`}
+const matchFields=s=>`<label class="f">Name<input type="text" name="n" maxlength="30" value="${esc(s.n)}" required></label><label class="f">Time<input type="text" name="t" maxlength="20" value="${esc(s.t||"")}" placeholder="9:05 PM"></label>
+ <label class="f">Team 1<select name="a"><option value="">TBD</option>${tOpt(s.a)}</select></label><label class="f">Team 2<select name="b"><option value="">TBD</option>${tOpt(s.b)}</select></label>
+ <label class="f" style="flex-direction:row;align-items:center;gap:8px;display:flex"><input type="checkbox" name="final"${s.final?" checked":""} style="width:22px;height:22px;accent-color:var(--gold)"> Final (teams can be filled in later)</label>`;
+async function saveLeague(fn,okMsg){const msg=document.getElementById("lgmsg");if(!S.fs||!ED())return;const cfg=leagueNow();const err=fn(cfg);
+ if(err){if(msg){msg.className="msg err";msg.textContent=err}return}
+ applyLeague(cfg);render();const m2=document.getElementById("lgmsg");if(m2){m2.className="msg";m2.textContent="Saving…"}
+ try{await setDoc(doc(S.fs,"x","league"),cfg);const m3=document.getElementById("lgmsg");if(m3){m3.className="msg";m3.textContent=okMsg||"Saved."}}
+ catch(e){const m3=document.getElementById("lgmsg");if(m3){m3.className="msg err";m3.textContent="Not saved: only admins can change the league."}}}
+const used=id=>SCHED.some(s=>s.a===id||s.b===id);
+const started=id=>(S.m[id]?.inn||[]).length>0;
+const newId=(pre,taken)=>{let i;do{i=pre+Math.random().toString(36).slice(2,6)}while(taken.includes(i));return i};
+$("#view").addEventListener("submit",e=>{const f=e.target;const F=n=>f.elements[n];
+ if(f.matches("[data-lg-set]")){e.preventDefault();saveLeague(c=>{c.overs=Math.max(1,num(F("overs").value));c.bowlMax=Math.max(1,num(F("bowlMax").value))},"Settings saved.");return}
+ if(f.matches("[data-team-add]")){e.preventDefault();const name=F("name").value.trim();saveLeague(c=>{if(!name)return "Enter a team name.";if(c.teams.some(t=>t.name.toLowerCase()===name.toLowerCase()))return "There is already a team called "+name+".";
+   c.teams.push({id:newId("t",c.teams.map(t=>t.id)),name,col:F("col").value,p:[]})},name+" added. Add its players below.");return}
+ if(f.matches("[data-team-save]")){e.preventDefault();const id=f.dataset.teamSave,name=F("name").value.trim();saveLeague(c=>{const t=c.teams.find(t=>t.id===id);if(!t||!name)return "Enter a team name.";t.name=name;t.col=F("col").value},"Team saved.");return}
+ const ms=f.matches("[data-match-save]")?f.dataset.matchSave:f.matches("[data-match-add]")?"+":null;
+ if(ms){e.preventDefault();const v={n:F("n").value.trim(),t:F("t").value.trim(),a:F("a").value,b:F("b").value,final:F("final").checked};
+  saveLeague(c=>{if(!v.n)return "Enter a match name.";if(!v.final&&(!v.a||!v.b))return "Pick both teams (or tick Final).";if(v.a&&v.a===v.b)return "Pick two different teams.";
+   if(ms==="+"){c.sched.push({id:v.final&&!c.sched.some(s=>s.id==="F")?"F":newId("M",c.sched.map(s=>s.id)),...v})}
+   else{const s=c.sched.find(s=>s.id===ms);if(!s)return "Match not found.";if(started(ms)&&(v.a!==s.a||v.b!==s.b))return "This match has scores: reset it before changing teams.";Object.assign(s,v)}},ms==="+"?"Match added.":"Match saved.")}});
+$("#view").addEventListener("click",e=>{const t=e.target;
+ const te=t.closest("[data-team-edit]");if(te){const f=document.querySelector(`[data-team-save="${te.dataset.teamEdit}"]`);f.hidden=!f.hidden;return}
+ const me=t.closest("[data-match-edit]");if(me){const f=document.querySelector(`[data-match-save="${me.dataset.matchEdit}"]`);f.hidden=!f.hidden;return}
+ const arm=(b,txt,go)=>{if(!b.dataset.arm){b.dataset.arm="1";b.dataset.txt=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=b.dataset.txt}},4000);return}go()};
+ const td=t.closest("[data-team-del]");if(td){const id=td.dataset.teamDel;if(used(id)){alert(tname(id)+" is in the schedule. Delete or change those matches first.");return}
+  arm(td,"Tap again to remove",()=>saveLeague(c=>{c.teams=c.teams.filter(x=>x.id!==id)},"Team removed."));return}
+ const md=t.closest("[data-match-del]");if(md){const id=md.dataset.matchDel;if(started(id)){alert("This match has scores. Open it and use Reset match first.");return}
+  arm(md,"Tap again to delete",()=>saveLeague(c=>{c.sched=c.sched.filter(x=>x.id!==id)},"Match deleted."))}});
 const renBtn=p=>ED()?` <button class="rm ren" data-ren="${esc(p)}" aria-label="Rename ${esc(clean(p))}">Rename</button>`:"";
-function vTeams(){return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${TEAMS.map(t=>`<div class="card" style="border-top:5px solid ${t.col}"><h3 style="font-size:22px;color:${t.col}">${esc(t.name)}</h3><ol style="margin:10px 0 0;padding-left:22px">${t.p.map(p=>`<li>${esc(disp(p))}${renBtn(p)}</li>`).join("")}${(S.extra[t.id]||[]).map((p,i)=>`<li>${esc(disp(p))}${renBtn(p)}${ED()?` <button class="rm" data-rm="${t.id}" data-i="${i}" aria-label="Remove ${esc(clean(p))}">Remove</button>`:""}</li>`).join("")}</ol>
+function vTeams(){return `${leagueAdmin()}<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${TEAMS.map(t=>`<div class="card" style="border-top:5px solid ${t.col}"><h3 style="font-size:22px;color:${t.col}">${esc(t.name)}</h3>${teamAdmin(t)}<ol style="margin:10px 0 0;padding-left:22px">${t.p.map(p=>`<li>${pl(p)}${p.endsWith(" (C)")?" (C)":""}${renBtn(p)}</li>`).join("")}${(S.extra[t.id]||[]).map((p,i)=>`<li>${pl(p)}${renBtn(p)}${ED()?` <button class="rm" data-rm="${t.id}" data-i="${i}" aria-label="Remove ${esc(clean(p))}">Remove</button>`:""}</li>`).join("")}</ol>
  ${ED()?`<form data-add="${t.id}" style="display:flex;gap:6px;margin-top:10px"><input type="text" placeholder="Add player" aria-label="Add player to ${esc(t.name)}" required><button class="btn" style="background:var(--gold);color:#111;border-color:var(--gold)">Add</button></form>`:""}</div>`).join("")}</div><p class="muted" style="margin-top:14px">Umpire for all matches: Zahid bhai</p>`}
 const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/);return m?m[1]:""};
 let ytCur=null;
@@ -358,9 +429,44 @@ function renderStream(){const box=$("#yt"),id=ytId(S.stream);box.hidden=S.view!=
  const wt=document.querySelector('.tab[data-v="watch"]');if(wt)wt.dataset.on=id?"1":"";
  if(id!==ytCur){ytCur=id;$("#ytv").innerHTML=id?`<div class="ythd"><i></i>Watch live</div><div class="ytf"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0" title="Live stream" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<div class="card empty"><b style="display:block;color:var(--ink);font-size:18px;margin-bottom:4px">No live stream right now</b>When the match is streamed on YouTube it will play here.</div>`}
  const want=ED()?"a":"";const k=want+"|"+S.stream+"|"+S.streamMsg+"|"+S.email+"|"+JSON.stringify([S.ov?.mode,S.ov?.theme,S.ov?.pops]);if($("#yta").dataset.k!==k){$("#yta").dataset.k=k;$("#yta").innerHTML=ED()?`<form class="yta" data-stream><b>YouTube live link (admin)</b><input type="text" inputmode="url" autocomplete="off" placeholder="Paste YouTube live URL" value="${esc(S.stream||"")}" aria-label="YouTube live URL"><button class="btn">${id?"Update":"Go live"}</button>${id?'<button type="button" class="btn ghost" data-stream-off>Remove</button>':""}<span class="msg${S.streamMsg.startsWith("!")?" err":""}">${esc(S.streamMsg.replace(/^!/,""))}</span><span class="muted" style="flex-basis:100%;font-size:12px">Logged in as ${esc(S.email)}</span></form>${ovCtl("")}${themeCtl()}<p class="muted" style="font-size:13px">OBS Browser Source URL (1920×1080; portrait 1080×1920: add <code>?layout=portrait</code>): <code>${esc(new URL("overlay.html",location.href).href)}</code></p>`:""}}
-function render(){renderStream();const v={live:vLive,matches:vMatches,table:vTable,awards:vAwards,teams:vTeams,watch:()=>""}[S.view]||vLive;$("#view").innerHTML=v();
+/* ---- ground announcer & soundboard (plays on this device) ---- */
+const liveMatch=()=>SCHED.map(s=>mdoc(s.id)).find(x=>x.status==="live")||null;
+const announce=makeAnnouncer(()=>S.ann);
+function annUI(){const a=S.ann,k=JSON.stringify([a,ED()]);const box=$("#ann");if(box.dataset.k===k)return;box.dataset.k=k;
+ box.innerHTML=`<div class="card" style="margin-top:16px"><h3 style="font-size:19px">Ground announcer &amp; sounds</h3>
+ <p class="muted" style="margin:4px 0 8px">Plays on <b>this device</b>: connect it to a speaker at the ground. Calls every four, six, wicket and extra, and the score at the end of each over. Keep this page open.</p>
+ <div class="chips"><button data-ann="voice"${a.voice?' class="on"':""}>🗣️ Announcer voice: ${a.voice?"On":"Off"}</button><button data-ann="fx"${a.fx?' class="on"':""}>🎵 Sound effects: ${a.fx?"On":"Off"}</button><button data-read>📢 Read the score now</button></div>
+ <div class="kicker" style="margin-top:12px">Soundboard</div><div class="chips">${SOUNDS.map(([k,t])=>`<button data-sfx="${k}">${t}</button>`).join("")}</div>
+ ${ED()?`<label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" data-ann-stream${a.stream?" checked":""} style="width:22px;height:22px;accent-color:var(--gold)"> Also play soundboard sounds on the stream (overlay link ending <code>?sound=1</code>)</label>`:""}</div>`}
+const saveAnn=()=>{try{localStorage.setItem("tbl_ann",JSON.stringify(S.ann))}catch(e){}annUI()};
+document.addEventListener("click",e=>{const t=e.target;
+ const an=t.closest("[data-ann]");if(an){audioOn();S.ann[an.dataset.ann]=!S.ann[an.dataset.ann];if(an.dataset.ann==="voice"&&S.ann.voice)speak("Announcer on.");saveAnn();return}
+ if(t.closest("[data-read]")){audioOn();const m=liveMatch();speak(m?scoreText(m,LH):"No match is live right now.");return}
+ const sb=t.closest("[data-sfx]");if(sb){sfx(sb.dataset.sfx);if(ED()&&S.ann.stream)saveOv({sfx:{k:sb.dataset.sfx,t:Date.now()}});return}});
+document.addEventListener("change",e=>{if(e.target.matches("[data-ann-stream]")){S.ann.stream=e.target.checked;saveAnn()}});
+function render(){renderStream();annUI();const v={live:vLive,matches:vMatches,table:vTable,awards:vAwards,teams:vTeams,watch:()=>""}[S.view]||vLive;$("#view").innerHTML=v();
  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-current",b.dataset.v===S.view));
- if(S.view==="matches"&&S.open)$("#detail").innerHTML=card(mdoc(S.open));}
+ if(S.view==="matches"&&S.open){$("#detail").innerHTML=card(mdoc(S.open));loadPhotos()}}
+/* ---- photos: stored small (max 1280px JPEG) in Firestore, one doc each in "p", listed in x/photos ---- */
+async function loadPhotos(){if(!S.fs)return;for(const img of document.querySelectorAll("img[data-ph]:not([src])")){const id=img.dataset.ph;
+  if(!S.pcache[id]){try{const d=await getDoc(doc(S.fs,"p",id));S.pcache[id]=d.exists()?d.data().d:""}catch(e){continue}}
+  document.querySelectorAll(`img[data-ph="${id}"]`).forEach(x=>{if(S.pcache[id])x.src=S.pcache[id]})}}
+async function shrink(file){const img=await createImageBitmap(file);let w=img.width,h=img.height;const M=1280;if(Math.max(w,h)>M){const f=M/Math.max(w,h);w=Math.round(w*f);h=Math.round(h*f)}
+ const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
+ for(const q of [.78,.62,.48,.35]){const d=c.toDataURL("image/jpeg",q);if(d.length<850000)return d}throw new Error("too big")}
+document.addEventListener("change",async e=>{const inp=e.target.closest("[data-ph-up]");if(!inp||!ED()||!S.fs)return;const mid=inp.dataset.phUp,msg=$("#phmsg");
+ const files=[...inp.files].slice(0,12-(S.photos[mid]||[]).length);let list=[...(S.photos[mid]||[])];
+ for(const [n,f] of files.entries()){if(msg)msg.textContent=`Uploading ${n+1} of ${files.length}…`;
+  try{const d=await shrink(f),id=mid+"_"+Date.now().toString(36)+n;await setDoc(doc(S.fs,"p",id),{m:mid,d,at:Date.now()});S.pcache[id]=d;list.push({id});await setDoc(doc(S.fs,"x","photos"),{...S.photos,[mid]:list})}
+  catch(err){if(msg){msg.className="msg err";msg.textContent="A photo could not be added (too large, or not an admin)."}}}
+ if(msg&&!msg.classList.contains("err"))msg.textContent="Photos added."});
+document.addEventListener("click",async e=>{const t=e.target;
+ const del=t.closest("[data-ph-del]");if(del&&ED()){if(!del.dataset.arm){del.dataset.arm="1";del.textContent="Tap again";return}
+  const id=del.dataset.phDel,mid=del.dataset.m;try{await deleteDoc(doc(S.fs,"p",id));await setDoc(doc(S.fs,"x","photos"),{...S.photos,[mid]:(S.photos[mid]||[]).filter(x=>x.id!==id)})}catch(err){del.textContent="Failed"}return}
+ const op=t.closest("[data-ph-open]");if(op&&S.pcache[op.dataset.phOpen]){$("#pfbox").innerHTML=`<div class="edhead"><span></span><button class="btn ghost" style="color:var(--ink);border-color:#3a3a3a" data-pfx>Close</button></div><img src="${S.pcache[op.dataset.phOpen]}" alt="Match photo" style="width:100%;border-radius:12px">`;$("#pf").classList.add("on");return}
+ const p=t.closest("[data-pl]");if(p){const P=playerStats(LH),o=P[p.dataset.pl]||{p:p.dataset.pl,t:TEAMS.find(x=>roster(x.id).includes(p.dataset.pl))?.id||"",mp:0,inn:0,r:0,b:0,f4:0,s6:0,outs:0,hs:0,bb:0,rc:0,w:0,dots:0,best:null,ct:0,st:0,ro:0,potm:0,log:[],rating:0};
+  $("#pfbox").innerHTML=profileHTML(o,LH);$("#pf").classList.add("on");return}
+ if(t.closest("[data-pfx]")||t.id==="pf")$("#pf").classList.remove("on")});
 
 /* ---- editor ---- */
 let D=null,K=0,EM="ball",XT="",WK=null;
@@ -398,10 +504,14 @@ function readEd(){const i=D.inn[K];
  const bf=$("#bf");let want=bf&&!bf.disabled?bf.value:null;
  if(!D.inn[1]&&D.toss.w&&(D.toss.w===D.a||D.toss.w===D.b)){const o=D.toss.w===D.a?D.b:D.a;want=D.toss.d==="bowl"?o:D.toss.w}
  if(want&&K===0&&want!==D.inn[0].team&&!(D.inn[0].log||[]).length&&!innTot(D.inn[0]).b){D.inn[0]={team:want,bat:{},bowl:{},ext:0}}}
-async function save(){readEd();const msg=$("#msg");if(!S.fs||!S.admin){msg.className="msg err";msg.textContent="Not connected or not logged in as admin.";return}
- msg.className="msg";msg.textContent="Saving…";
- try{await setDoc(doc(S.fs,"m",D.id),{id:D.id,a:D.a,b:D.b,status:D.status,inn:D.inn,potm:D.potm,toss:D.toss&&D.toss.w?D.toss:null,at:Date.now()});msg.textContent="Saved. Everyone now sees this.";drawEd();$("#msg").textContent="Saved. Everyone now sees this."}
- catch(e){msg.className="msg err";msg.textContent="Could not save: "+S.email+" is not on the admin list in Firebase rules."}}
+function save(){readEd();drawEd();writeMatch("Saved. Everyone now sees this.")}
+/* Writes go to the phone's offline copy first; Firestore sends them when there is signal. */
+S.pend=0;
+function writeMatch(okTxt){const say=(t,err)=>{const m=$("#msg");if(m){m.className="msg"+(err?" err":"");m.textContent=t}};
+ if(!S.fs||!S.admin){say("Not connected or not logged in as admin.",1);return}
+ S.pend++;syncUI();say(navigator.onLine?"Saving…":"Saved on this phone · will sync when signal returns");
+ setDoc(doc(S.fs,"m",D.id),{id:D.id,a:D.a,b:D.b,status:D.status,inn:D.inn,potm:D.potm,toss:D.toss&&D.toss.w?D.toss:null,at:Date.now()})
+  .then(()=>{S.pend--;syncUI();if(!S.pend)say(okTxt)},()=>{S.pend--;syncUI();say("Not saved: "+S.email+" is not on the admin list in Firebase rules.",1)})}
 
 /* ---- ball-by-ball scoring UI ---- */
 const chip=l=>{const c=l.includes("W")?"w":/wd|nb|b$/.test(l)?"x":l==="4"?"f":l==="6"?"s":"";return `<span class="bb ${c}">${l==="0"?"•":esc(l)}</span>`};
@@ -422,7 +532,7 @@ function ballUI(i,opp){const {x,c,tgt,done}=innState(i,K),left=Math.max(0,innBal
   :`<b>${K===3&&tie?"Super Over tied too.":"Match complete."}</b><div style="margin-top:8px"><button class="btn gold" data-b="finish">Finish match & publish result</button></div>`}
  else if(!c.s){need=avail.length?pick(x.b||x.w||i.log?.length?"New batter (on strike)":"Opening batter (on strike)",avail.map(p=>[p]),"s"):c.n?`<button class="btn gold" data-b="solo">${esc(clean(c.n))} continues alone</button>`:""}
  else if(!c.n&&!c.solo&&avail.length)need=pick(i.log?.length?"New batter (non-striker)":"Opening batter (non-striker)",avail.map(p=>[p]),"n")+(i.log?.length?`<button class="btn ghost small" data-b="solo">${esc(clean(c.s))} continues alone</button>`:"");
- else if(!c.bw)need=pick(x.b?"Bowler for next over":"Opening bowler",roster(opp).map(p=>{const b=num(i.bowl?.[p]?.b);return [p,p===c.pbw?"bowled last":b?ov(b)+" ov":"",p===c.pbw||b>=BOWLER_MAX]}),"bw")+`<p class="muted">Faded = bowled the last over or used up their ${BOWLER_MAX/6} over. Tap anyway to override.</p>`;
+ else if(!c.bw)need=pick(x.b?"Bowler for next over":"Opening bowler",roster(opp).map(p=>{const b=num(i.bowl?.[p]?.b);return [p,p===c.pbw?"bowled last":b?ov(b)+" ov":"",p===c.pbw||b>=BOWLER_MAX]}),"bw")+`<p class="muted">Faded = bowled the last over or used up their ${BOWLER_MAX/6} over${BOWLER_MAX>6?"s":""}. Tap anyway to override.</p>`;
  if(need)h+=`<div class="needbox">${need}</div>`;
  else if(WK){const fl=["caught","stumped","run out"].includes(WK.k);
   h+=`<div class="needbox"><div class="kicker">How out?</div><div class="chips">${WKINDS.filter(k=>!c.fh||k==="run out").map(k=>`<button data-wk="${k}"${WK.k===k?' class="on"':""}>${k}</button>`).join("")}</div>
@@ -460,10 +570,7 @@ function scoreAct(t){const i=D.inn[K],c=i.cur||(i.cur={});const b=t.closest("[da
  else if(b==="finish"){D.status="done";persist()}
  else return false;
  return true}
-async function persist(){drawEd();const msg=$("#msg");if(!S.fs||!S.admin){msg.className="msg err";msg.textContent="Not connected or not logged in as admin.";return}
- msg.className="msg";msg.textContent="Saving…";
- try{await setDoc(doc(S.fs,"m",D.id),{id:D.id,a:D.a,b:D.b,status:D.status,inn:D.inn,potm:D.potm,toss:D.toss&&D.toss.w?D.toss:null,at:Date.now()});const m=$("#msg");if(m){m.className="msg";m.textContent="Live ✓"}}
- catch(e){const m=$("#msg");if(m){m.className="msg err";m.textContent="Not saved: "+S.email+" is not on the admin list in Firebase rules."}}}
+function persist(){drawEd();writeMatch("Live ✓")}
 /* ---- stream graphic (OBS overlay) control: Firestore doc x/overlay ---- */
 const OVM=[["bar","Score bar"],["card","Scorecard"],["table","Points table"],["end","Result"],["off","Hide"]];
 const SCENES=[["matchup","Team matchup"],["batsheet","Batting team"],["bowlsheet","Bowling team"],["batter","Batter stats"],["bowler","Bowler stats"],["wickets","Recent wickets"],["over","Over recap"],["boundaries","Fours & sixes"],["table","Points table"]];
@@ -532,7 +639,10 @@ render();
 /* ---- live data (Firebase) ---- */
 const lb=$("#loginBtn");
 function authUI(){lb.textContent=S.admin?"Log out":"Admin login";lb.title=S.admin?"Logged in as "+S.email:""}
-function syncUI(){const sy=$("#sync");if(!S.conn&&!S.admin)return;
+function syncUI(){const sy=$("#sync");
+ if(!navigator.onLine){sy.textContent=S.pend?`Offline · ${S.pend} update${S.pend===1?"":"s"} waiting`:"Offline · saved scores";sy.className="pill off";return}
+ if(S.pend){sy.textContent="Syncing…";sy.className="pill";return}
+ if(!S.conn&&!S.admin)return;
  if(S.admin&&S.canWrite===false){sy.textContent="Can't save: "+S.email+" isn't an admin";sy.className="pill off"}
  else{sy.textContent=S.admin?"Live · Admin":"Live";sy.className="pill"}renderStream()}
 lb.addEventListener("click",async()=>{if(S.admin){try{await signOut(S.auth)}catch(e){}return}$("#lgm").textContent="";$("#lg").classList.add("on");setTimeout(()=>$("#lge").focus(),30)});
@@ -542,18 +652,22 @@ $("#lgf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#lgm
  catch(err){m.className="msg err";m.textContent="Wrong email or password."}});
 (()=>{const sync=$("#sync");
  if(FIREBASE_CONFIG.apiKey.startsWith("PASTE")){sync.textContent="Setup needed: add Firebase config";lb.hidden=true;return}
- const to=setTimeout(()=>{sync.textContent="Offline: showing schedule only";sync.className="pill off"},10000);
- try{const app=initializeApp(FIREBASE_CONFIG);S.fs=getFirestore(app);S.auth=getAuth(app);
+ const to=setTimeout(()=>{if(S.conn)return;sync.textContent="Offline: showing schedule only";sync.className="pill off"},10000);
+ try{const app=initializeApp(FIREBASE_CONFIG);try{S.fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){S.fs=getFirestore(app)}S.auth=getAuth(app);
+  addEventListener("online",syncUI);addEventListener("offline",syncUI);
   onAuthStateChanged(S.auth,u=>{S.admin=!!u;S.email=u?.email||"";S.canWrite=null;if(u){setDoc(doc(S.fs,"x","ping"),{at:Date.now()}).then(()=>{S.canWrite=true;syncUI()},()=>{S.canWrite=false;syncUI()})}authUI();
    syncUI();if(!D)render()});
-  onSnapshot(collection(S.fs,"m"),snap=>{clearTimeout(to);S.conn=true;const m={};snap.forEach(d=>{const v=d.data();m[v.id||d.id]=v});S.m=m;syncUI();if(!D)render()},
+  onSnapshot(collection(S.fs,"m"),snap=>{clearTimeout(to);S.conn=true;const m={};snap.forEach(d=>{const v=d.data();m[v.id||d.id]=v});S.m=m;syncUI();announce(liveMatch(),LH);if(!D)render()},
    err=>{clearTimeout(to);sync.textContent="Connection problem";sync.className="pill off"});
   onSnapshot(doc(S.fs,"x","extra"),d=>{S.extra=d.exists()?{...d.data()}:{};if(!D)render()},()=>{});
   onSnapshot(doc(S.fs,"x","stream"),d=>{S.stream=d.exists()?d.data().url||"":"";renderStream()},()=>{});
   onSnapshot(doc(S.fs,"x","overlay"),d=>{S.ov=d.exists()?d.data():{};if(!D)renderStream()},()=>{});
+  onSnapshot(doc(S.fs,"x","league"),d=>{applyLeague(d.exists()?d.data():null);if(!D)render()},()=>{});
+  onSnapshot(doc(S.fs,"x","photos"),d=>{S.photos=d.exists()?{...d.data()}:{};if(!D)render()},()=>{});
   onSnapshot(doc(S.fs,"x","names"),d=>{S.names=d.exists()?{...d.data()}:{};if(!D)render()},()=>{});
  }catch(e){clearTimeout(to);sync.textContent="Live scores unavailable";sync.className="pill off"}})();
 }
 </script>
+<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>

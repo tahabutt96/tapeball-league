@@ -1,4 +1,26 @@
-# Streaming a match with OBS + VDO.Ninja + the scoreboard overlay
+# Streaming a match (PRISM on one phone, or OBS on a laptop)
+
+## Easiest: PRISM Live Studio on one phone (no laptop)
+The phone films, puts the scoreboard on top and streams to YouTube by itself. A second phone does the scoring.
+
+1. Install **PRISM Live Studio** (free) from the App Store / Play Store on the camera phone and sign in.
+2. Tap the **YouTube** icon and connect your YouTube account (you sign in yourself, in the app).
+3. Switch to the **back camera** and **landscape**. In settings choose **1080p** (or 720p if the ground's internet is weak).
+4. Add the scoreboard: open **My Studio** (swipe left), tap **Widget → Web**, then fill in:
+   - **URL**: `https://tahabutt96.github.io/tapeball-league/overlay.html`
+     (add `?sound=1` to hear the FOUR / SIX / OUT sound effects on the stream)
+   - **Title**: `Scoreboard`
+   - Stretch the widget to cover the **whole screen**, then turn on **Lock layer**.
+5. Tap **Go Live**.
+6. On the **scorer phone**: league site → **Admin login** → open the match → **Ball by ball**. The scoreboard on the stream updates within about a second.
+7. Use the scorer's **On stream** buttons (Score bar, Scorecard, Result, 10-second scenes) exactly as described further down this guide.
+
+PRISM tips: keep the camera phone on a power bank and tripod, turn on Do Not Disturb, and test once before match day.
+If the scoreboard looks stuck, remove the Web widget and add it again (that reloads the page).
+
+---
+
+# Streaming with OBS + VDO.Ninja + the scoreboard overlay (laptop)
 
 What you end up with: a phone films the match, OBS on a laptop puts the live scoreboard on top, and the stream goes to YouTube.
 Scoring happens on a second phone (or the same laptop) in the Tape Ball League site.
@@ -47,6 +69,8 @@ Optional URL extras (add to the end of the URL):
 | `?scale=0.8` | everything 20% smaller |
 | `?m=M3` | always show Match 3 (otherwise it follows whichever match is Live) |
 | `?theme=blue` | force a colour theme just in this OBS (otherwise the admin's choice is used) |
+| `?sound=1` | play the FOUR / SIX / OUT sound effects and the soundboard on the stream (tick **Control audio via OBS**) |
+| `?voice=1` | announcer voice on the stream (on some PCs the voice plays through the speakers instead of OBS: test first) |
 | `?layout=portrait` | 9:16 for YouTube Shorts / Instagram / TikTok: set the source to **1080×1920** and OBS Video to 1080×1920 |
 
 Combine with `&`, e.g. `overlay.html?pos=top&scale=0.9`.

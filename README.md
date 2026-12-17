@@ -46,3 +46,23 @@ Step-by-step guide: **[OBS-GUIDE.md](OBS-GUIDE.md)**. In short, add an OBS **Bro
 - **Colours**: 9 preset themes or your own two colours (Watch live tab → Overlay colours)
 - **Portrait 9:16**: `overlay.html?layout=portrait` at 1080×1920
 - **Super Over**: when the 2nd innings ends level, the scorer offers *Play Super Over* (1 over, 2 wickets each)
+
+## Running the league from the app (admin)
+- **Teams tab → Manage league**: overs per side, max overs per bowler, add a team (name + colour). Each team card has **Edit team** / **Remove team**; add players with the *Add player* box.
+- **Matches tab → Manage schedule**: add, edit or delete matches (name, time, teams, Final). Matches that already have scores must be reset before their teams can change.
+- Settings are saved in Firestore (`x/league`); until the first save the built-in teams in `league.js` are used.
+
+## Offline scoring
+Open the site once with signal (and log in) before the match. If the signal drops, keep scoring: each ball is saved on the phone
+("Saved on this phone · will sync when signal returns") and uploaded automatically when the signal is back. The header shows how many updates are waiting.
+
+## Match report, photos, player profiles
+- Open a match in **Matches** for its **Match report**: run progression (worm), runs per over, where the runs came from, and an over-by-over table (for matches scored ball by ball).
+- Admins can **Add photos** to a match (up to 12; resized automatically and stored in Firestore, so no paid Firebase Storage plan is needed).
+- Tap any player's name for their **profile**: batting, bowling, fielding, Player of the Match awards, match-by-match figures and a **rating**. **Awards → Player ratings** ranks everyone.
+
+## Ground announcer and sound effects
+**Watch live → Ground announcer & sounds** (any device, e.g. a laptop connected to a speaker at the ground):
+- **Announcer voice** calls fours, sixes, wickets and extras, and reads the score at the end of every over. **Read the score now** on demand.
+- **Sound effects** play with each event; the **Soundboard** has cheer, applause, horn, drum roll, bell and wicket.
+- Admins can send soundboard sounds to the stream too (overlay link with `?sound=1`).

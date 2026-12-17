@@ -10,13 +10,21 @@ export const SCHED=[
  {id:"M3",n:"Match 3",t:"9:55 PM",a:"thu",b:"war"},{id:"M4",n:"Match 4",t:"10:20 PM",a:"str",b:"tit"},
  {id:"M5",n:"Match 5",t:"10:45 PM",a:"thu",b:"tit"},{id:"M6",n:"Match 6",t:"11:10 PM",a:"str",b:"war"},
  {id:"F",n:"Final",t:"11:35 PM",a:"",b:"",final:true}];
-export const OVERS=4, QUOTA=OVERS*6;
+export let OVERS=4, QUOTA=OVERS*6;
+/* The league (teams, schedule, overs) can be edited by admins in the app: Firestore doc x/league.
+   Until someone saves one, these built-in defaults are used. */
+export const DEFAULT_LEAGUE=JSON.parse(JSON.stringify({teams:TEAMS,sched:SCHED,overs:4,bowlMax:1}));
+export function applyLeague(cfg){const c=cfg&&Array.isArray(cfg.teams)&&Array.isArray(cfg.sched)?cfg:DEFAULT_LEAGUE;
+ TEAMS.splice(0,TEAMS.length,...JSON.parse(JSON.stringify(c.teams)).map(t=>({p:[],...t})));
+ SCHED.splice(0,SCHED.length,...JSON.parse(JSON.stringify(c.sched)));
+ OVERS=Math.max(1,parseInt(c.overs)||4);QUOTA=OVERS*6;BOWLER_MAX=Math.max(1,parseInt(c.bowlMax)||1)*6}
+export const leagueNow=()=>({teams:JSON.parse(JSON.stringify(TEAMS)),sched:JSON.parse(JSON.stringify(SCHED)),overs:OVERS,bowlMax:BOWLER_MAX/6});
 /* innings 0-1 = the match, 2-3 = super over (1 over, 2 wickets) */
 export const INN_LABEL=["1st innings","2nd innings","Super Over 1","Super Over 2"];
 export const innBalls=k=>k>=2?6:QUOTA;
 export const innOvers=k=>k>=2?1:OVERS;
 export const targetFor=(inn,k)=>k%2===1&&inn[k-1]?innTot(inn[k-1]).r+1:null;
-export const BOWLER_MAX=6; // balls one bowler may bowl (1 over)
+export let BOWLER_MAX=6; // balls one bowler may bowl (set from the league's "max overs per bowler")
 export const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const ov=b=>Math.floor(b/6)+"."+(b%6);
 export const toBalls=s=>{s=String(s||"0").trim();const [o,r]=s.split(".");return (parseInt(o)||0)*6+Math.min(5,parseInt(r)||0)};
@@ -30,7 +38,7 @@ const tname=id=>team(id)?.name||"TBD";
 const roster=id=>{const t=team(id);return t?[...t.p,...(S.extra[id]||[])]:[]};
 const disp=n=>S.names[n]?S.names[n]+(n.endsWith(" (C)")?" (C)":""):n;
 const clean=n=>disp(n).replace(" (C)","");
-function mdoc(id){const s=SCHED.find(x=>x.id===id);const d=S.m[id]||{};return {...s,...d,a:d.a||s.a,b:d.b||s.b,status:d.status||"upcoming",inn:d.inn||[]}}
+function mdoc(id){const s=SCHED.find(x=>x.id===id)||{id,n:id,t:"",a:"",b:""};const d=S.m[id]||{};return {...s,...d,a:d.a||s.a,b:d.b||s.b,status:d.status||"upcoming",inn:d.inn||[]}}
 function result(m){if(m.status!=="done"||m.inn.length<2)return null;const t1=innTot(m.inn[0]),t2=innTot(m.inn[1]);const A=m.inn[0].team,B=m.inn[1].team;
  if(t1.r===t2.r){if(m.inn[3]){const s1=innTot(m.inn[2]),s2=innTot(m.inn[3]),X=m.inn[2].team,Y=m.inn[3].team;
    if(s1.r!==s2.r){const W=s2.r>s1.r?Y:X;return {win:W,lose:W===X?Y:X,so:true,txt:`${tname(W)} won the Super Over`}}return {tie:true,so:true,txt:"Tied, Super Over tied too"}}
