@@ -307,7 +307,7 @@ function vLive(){const live=SCHED.map(s=>mdoc(s.id)).filter(m=>m.status==="live"
  let h=(ytId(S.stream)?`<button class="golive" data-go="watch"><i></i>Live video is on now · <u>Watch live</u></button>`:"")+banner();
  if(!live.length)h+=`<div class="board"><div class="kicker">No match live right now</div><h2 style="font-size:clamp(26px,5vw,40px);margin-top:8px">${next?`Next: ${esc(next.n)} · ${esc(next.t)}`:"All matches finished"}</h2>${next?`<div class="vs" style="margin-top:12px">${dot(next.a)}${esc(tname(next.a))} <span class="muted">vs</span> ${dot(next.b)}${esc(tname(next.b))}</div>`:""}</div>`;
  for(const m of live){const k=m.inn.length-1,i=m.inn[k],x=innTot(i);
-  const tgt=k===1?innTot(m.inn[0]).r+1:null;const need=tgt?tgt-x.r:null,left=QUOTA-x.b;
+  const tgt=k===1?innTot(m.inn[0]).r+1:null;const need=tgt?tgt-x.r:null,left=Math.max(0,QUOTA-x.b);
   const bats=Object.entries(i?.bat||{}).filter(([p,v])=>num(v.b)||num(v.r)).sort((a,b)=>num(b[1].r)-num(a[1].r)).slice(0,4);
   const bowl=Object.entries(i?.bowl||{}).filter(([p,v])=>num(v.b)).slice(-3);
   h+=`<div class="board" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="kicker">${esc(m.n)} · ${esc(m.t)}</span>${stag("live")}</div>${ED()?`<button class="btn gold" style="margin-top:10px" data-edit="${m.id}">Score this match</button>`:""}
@@ -405,7 +405,7 @@ async function save(){readEd();const msg=$("#msg");if(!S.fs||!S.admin){msg.class
 const chip=l=>{const c=l.includes("W")?"w":/wd|nb|b$/.test(l)?"x":l==="4"?"f":l==="6"?"s":"";return `<span class="bb ${c}">${l==="0"?"•":esc(l)}</span>`};
 function innState(i,k){const x=innTot(i),c=i.cur||{},tgt=k===1&&D.inn[0]?innTot(D.inn[0]).r+1:null;
  const done=x.b>=QUOTA||x.w>=roster(i.team).length||(tgt!==null&&x.r>=tgt);return {x,c,tgt,done}}
-function ballUI(i,opp){const {x,c,tgt,done}=innState(i,K),left=QUOTA-x.b,bat=i.bat||{};
+function ballUI(i,opp){const {x,c,tgt,done}=innState(i,K),left=Math.max(0,QUOTA-x.b),bat=i.bat||{};
  const avail=roster(i.team).filter(p=>!bat[p]?.out&&p!==c.s&&p!==c.n);
  const bl=p=>{const v=bat[p]||{};return `${esc(clean(p))} <b>${num(v.r)}</b><span class="muted">(${num(v.b)})</span>`};
  const pick=(what,list,note)=>`<div class="kicker" style="margin-top:6px">${what}</div><div class="chips">${list.map(([p,extra,dis])=>`<button data-pick="${note}" data-p="${esc(p)}"${dis?' class="dim"':""}>${esc(clean(p))}${extra?` <small>${extra}</small>`:""}</button>`).join("")}</div>`;

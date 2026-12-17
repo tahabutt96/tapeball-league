@@ -116,9 +116,9 @@ function barHTML(m){
   if(!i)return `<div class="tabs"><span class="tab">${esc(m.n)}</span><span class="tab r">${esc(tossTxt(m)||"Starting soon")}</span></div><div class="strip"><div class="idle"><span>${esc(tname(m.a))}</span><span class="vs">VS</span><span>${esc(tname(m.b))}</span></div></div>`;
   const x=innTot(i),c=i.cur||{},opp=i.team===m.a?m.b:m.a,t=team(i.team);
   document.documentElement.style.setProperty("--tc",t?.col||"#ffc400");
-  const tgt=k===1?innTot(m.inn[0]).r+1:null,left=QUOTA-x.b;
+  const tgt=k===1?innTot(m.inn[0]).r+1:null,left=Math.max(0,QUOTA-x.b);
   const r=result(m);
-  let right=r?r.txt:tgt?(x.r>=tgt?`${tname(i.team)} win!`:`Need ${tgt-x.r} from ${left} ball${left===1?"":"s"}`)
+  let right=r?r.txt:tgt?(x.r>=tgt?`${tname(i.team)} win!`:left?`Need ${tgt-x.r} from ${left} ball${left===1?"":"s"}`:`Innings over · target ${tgt}`)
     :x.b?`Run rate ${(x.r*6/x.b).toFixed(2)}`:(tossTxt(m)||"");
   const bat=p=>{if(!p)return "";const v=i.bat?.[p]||{};return `<div class="bat${p===c.s?" on":""}"><span class="nm">${esc(clean(p))}</span><span class="r">${num(v.r)}<small>(${num(v.b)})</small></span></div>`};
   const bw=c.bw||c.pbw,bv=bw?i.bowl?.[bw]||{}:null;
